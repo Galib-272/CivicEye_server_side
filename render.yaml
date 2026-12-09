@@ -40,19 +40,20 @@ services:
         sync: false
       - key: BREVO_API_KEY
         sync: false
-      # Cloudflare R2: https://<account-id>.r2.cloudflarestorage.com
+      # Neon Object Storage (free, no card): the branch's S3 endpoint from Neon → Connect → Storage.
       - key: STORAGE_ENDPOINT
         sync: false
       - key: STORAGE_REGION
-        value: auto
+        value: ap-southeast-1
       - key: STORAGE_BUCKET
         value: civiceye-media
       - key: STORAGE_ACCESS_KEY_ID
         sync: false
       - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
+      # Neon Object Storage supports path-style addressing only.
       - key: STORAGE_FORCE_PATH_STYLE
-        value: 'false'
+        value: 'true'
       # The AI needs more memory than the free plan has; it stays off (ml/ACCEPTANCE_CRITERIA.md).
       - key: AI_ENABLED
         value: 'false'

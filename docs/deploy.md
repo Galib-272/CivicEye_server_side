@@ -1,14 +1,14 @@
 # Deploying CivicEye (free plans)
 
-| Part                                           | Service            | Plan            | Region             |
-| ---------------------------------------------- | ------------------ | --------------- | ------------------ |
-| Website (`civiceye_client_side`)               | Vercel             | Hobby           | Singapore (`sin1`) |
-| API + background jobs (`civiceye_server_side`) | Render web service | Free            | Singapore          |
-| Job queue (Redis)                              | Render Key Value   | Free            | Singapore          |
-| Database (PostgreSQL + PostGIS)                | Neon               | Free            | AWS Singapore      |
-| Photos                                         | Cloudflare R2      | Free            | Asia-Pacific       |
-| Email                                          | Brevo (HTTPS API)  | Free, 300 a day | —                  |
-| AI service                                     | not deployed       | —               | —                  |
+| Part                                           | Service             | Plan                 | Region             |
+| ---------------------------------------------- | ------------------- | -------------------- | ------------------ |
+| Website (`civiceye_client_side`)               | Vercel              | Hobby                | Singapore (`sin1`) |
+| API + background jobs (`civiceye_server_side`) | Render web service  | Free                 | Singapore          |
+| Job queue (Redis)                              | Render Key Value    | Free                 | Singapore          |
+| Database (PostgreSQL + PostGIS)                | Neon                | Free                 | AWS Singapore      |
+| Photos                                         | Neon Object Storage | Free, 5 GB (no card) | AWS Singapore      |
+| Email                                          | Brevo (HTTPS API)   | Free, 300 a day      | —                  |
+| AI service                                     | not deployed        | —                    | —                  |
 
 Known limits of the free plans:
 
@@ -33,28 +33,18 @@ pasted into chat.
 
 PostGIS, citext and pg_trgm are enabled by the first migration when the API starts.
 
-## 2. Cloudflare R2: photo storage
+## 2. Neon Object Storage: photos
 
-1. Cloudflare dashboard → **R2 Object Storage** → enable R2 (Cloudflare may ask for a payment
-   card; usage within the free allowance is not charged).
-2. **Create bucket** → name `civiceye-media`, location hint **Asia-Pacific**.
-3. Bucket → **Settings → CORS policy** → add (replace the address with your Vercel address from
-   step 5; you can update it later):
+Free (5 GB storage; 5 GB of downloads a month, shared with the database) and no payment card.
+Cloudflare R2 also works (set `STORAGE_REGION=auto`, `STORAGE_FORCE_PATH_STYLE=false`) but needs
+a card on file.
 
-   ```json
-   [
-     {
-       "AllowedOrigins": ["https://civiceye.vercel.app"],
-       "AllowedMethods": ["PUT", "GET"],
-       "AllowedHeaders": ["content-type"],
-       "MaxAgeSeconds": 3600
-     }
-   ]
-   ```
-
-4. R2 → **Manage API tokens → Create API token** → permission **Object Read & Write**, limited
-   to the `civiceye-media` bucket. Keep the **Access Key ID**, **Secret Access Key** and the
-   **endpoint** (`https://<account-id>.r2.cloudflarestorage.com`) for step 4.
+1. Neon console → your project → the `main` branch → **Object storage** → **New bucket** →
+   name `civiceye-media`, access **Private** → **Create**. Buckets created here allow browser
+   uploads from any site (default CORS rule); photos stay private and are reached only through
+   short-lived signed links.
+2. **Connect** (top of the sidebar) → **Storage** tab: copy the **S3 endpoint**, then
+   **Reveal credential** and keep the **access key ID** and **secret access key** for step 4.
 
 ## 3. Brevo: email
 
@@ -78,8 +68,8 @@ them in spam. A domain verified in Brevo (or Resend) fixes that later.
    | `DATABASE_URL`                                        | Neon connection string (step 1)                                                   |
    | `EMAIL_FROM`                                          | `CivicEye <the address you confirmed in Brevo>`                                   |
    | `BREVO_API_KEY`                                       | Brevo API key (step 3)                                                            |
-   | `STORAGE_ENDPOINT`                                    | R2 endpoint (step 2)                                                              |
-   | `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | R2 keys (step 2)                                                                  |
+   | `STORAGE_ENDPOINT`                                    | Neon storage S3 endpoint (step 2)                                                 |
+   | `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | Neon storage credential (step 2)                                                  |
 
 3. **Apply**. The first build takes several minutes. When it is live, open
    `https://<your-service>.onrender.com/api/v1/health/live`; it should answer `"status":"ok"`.
@@ -97,7 +87,7 @@ them in spam. A domain verified in Brevo (or Resend) fixes that later.
    | `NEXT_PUBLIC_REALTIME_URL` | The Render address again                                      |
 
 3. **Deploy**. If Vercel gives the project a different address than you expected, update
-   `NEXT_PUBLIC_API_URL` here (then **Redeploy**), `WEB_URL` on Render, and the R2 CORS origin.
+   `NEXT_PUBLIC_API_URL` here (then **Redeploy**) and `WEB_URL` on Render.
 
 The website calls its own `/api/*`, which Vercel forwards to Render (see `next.config.ts`), so
 sign-in cookies belong to the website's address. Live updates connect to Render directly with

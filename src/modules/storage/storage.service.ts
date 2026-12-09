@@ -16,7 +16,8 @@ import { APP_CONFIG, type AppConfig } from '../../config/app-config';
 export const SIGNED_URL_TTL_SECONDS = 300;
 
 /**
- * Private S3-compatible object storage (SeaweedFS locally, Cloudflare R2 in production).
+ * Private S3-compatible object storage (SeaweedFS locally; Neon Object Storage or Cloudflare R2
+ * when hosted).
  * Nothing is publicly readable: browsers upload and download only through short-lived signed
  * URLs issued after an authorization check.
  */
@@ -33,6 +34,10 @@ export class StorageService implements OnModuleInit {
       endpoint: storage.endpoint,
       region: storage.region,
       forcePathStyle: storage.forcePathStyle,
+      // Add checksums only where S3 requires them. Otherwise recent SDKs sign a checksum of an
+      // empty body into presigned upload URLs, and stores that check it (Neon) reject the upload.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       credentials: {
         accessKeyId: storage.accessKeyId,
         secretAccessKey: storage.secretAccessKey,
