@@ -47,10 +47,11 @@ export const envSchema = z
       message: 'must be 32 bytes encoded as base64',
     }),
 
-    EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
+    EMAIL_PROVIDER: z.enum(['smtp', 'resend', 'brevo']).default('smtp'),
     EMAIL_FROM: z.string().min(3).max(200),
     SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
     RESEND_API_KEY: z.string().min(10).optional(),
+    BREVO_API_KEY: z.string().min(10).optional(),
 
     // S3-compatible object storage: SeaweedFS locally, Cloudflare R2 in staging/production.
     STORAGE_ENDPOINT: z.url({ protocol: /^https?$/ }),
@@ -114,6 +115,13 @@ export const envSchema = z
         code: 'custom',
         path: ['SMTP_URL'],
         message: 'required when EMAIL_PROVIDER=smtp',
+      });
+    }
+    if (env.EMAIL_PROVIDER === 'brevo' && !env.BREVO_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BREVO_API_KEY'],
+        message: 'required when EMAIL_PROVIDER=brevo',
       });
     }
     if (env.EMAIL_PROVIDER === 'resend' && !env.RESEND_API_KEY) {

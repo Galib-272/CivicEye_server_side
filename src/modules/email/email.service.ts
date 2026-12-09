@@ -9,7 +9,10 @@ export interface EmailMessage extends RenderedEmail {
   to: string;
 }
 
-/** Delivery backend: SMTP (Mailpit in development) or Resend (staging/production). */
+/**
+ * Delivery backend: SMTP (Mailpit in development), or an HTTPS API in staging/production
+ * (Resend or Brevo). Free Render services cannot use SMTP ports, so hosted environments use an API.
+ */
 export interface EmailTransport {
   send(from: string, message: EmailMessage): Promise<void>;
 }
@@ -41,15 +44,58 @@ class ResendTransport implements EmailTransport {
   }
 }
 
+/** Splits "Name <address>" into its parts; a bare address has no name. */
+export function parseSender(from: string): { name?: string; email: string } {
+  const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from);
+  if (!match) return { email: from.trim() };
+  const name = match[1]?.replace(/^"|"$/g, '').trim();
+  return name ? { name, email: match[2]!.trim() } : { email: match[2]!.trim() };
+}
+
+/** Brevo's transactional email API (free plan: 300 emails a day). */
+export class BrevoTransport implements EmailTransport {
+  constructor(
+    private readonly apiKey: string,
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {}
+
+  async send(from: string, message: EmailMessage): Promise<void> {
+    const response = await this.fetchImpl('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': this.apiKey,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: parseSender(from),
+        to: [{ email: message.to }],
+        subject: message.subject,
+        textContent: message.text,
+        htmlContent: message.html,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) {
+      throw new Error(`Brevo rejected the message: HTTP ${response.status}`);
+    }
+  }
+}
+
 export const EMAIL_TRANSPORT = Symbol('EMAIL_TRANSPORT');
 
 /** Waits before retrying an account email; after the last one it is logged as failed. */
 export const ACCOUNT_EMAIL_RETRY_DELAYS_MS = [2_000, 10_000] as const;
 
 export function createEmailTransport(config: AppConfig): EmailTransport {
-  return config.email.provider === 'resend'
-    ? new ResendTransport(config.email.resendApiKey)
-    : new SmtpTransport(config.email.smtpUrl);
+  switch (config.email.provider) {
+    case 'resend':
+      return new ResendTransport(config.email.resendApiKey);
+    case 'brevo':
+      return new BrevoTransport(config.email.brevoApiKey);
+    default:
+      return new SmtpTransport(config.email.smtpUrl);
+  }
 }
 
 @Injectable()

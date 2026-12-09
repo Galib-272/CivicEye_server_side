@@ -19,7 +19,8 @@ export interface AppConfig {
   mfaEncryptionKey: Buffer;
   email:
     | { provider: 'smtp'; from: string; smtpUrl: string }
-    | { provider: 'resend'; from: string; resendApiKey: string };
+    | { provider: 'resend'; from: string; resendApiKey: string }
+    | { provider: 'brevo'; from: string; brevoApiKey: string };
   storage: {
     endpoint: string;
     region: string;
@@ -84,7 +85,9 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     email:
       env.EMAIL_PROVIDER === 'resend'
         ? { provider: 'resend', from: env.EMAIL_FROM, resendApiKey: env.RESEND_API_KEY ?? '' }
-        : { provider: 'smtp', from: env.EMAIL_FROM, smtpUrl: env.SMTP_URL ?? '' },
+        : env.EMAIL_PROVIDER === 'brevo'
+          ? { provider: 'brevo', from: env.EMAIL_FROM, brevoApiKey: env.BREVO_API_KEY ?? '' }
+          : { provider: 'smtp', from: env.EMAIL_FROM, smtpUrl: env.SMTP_URL ?? '' },
     storage: {
       endpoint: env.STORAGE_ENDPOINT,
       region: env.STORAGE_REGION,

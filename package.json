@@ -87,5 +87,8 @@
     "admin:create": "ts-node --transpile-only scripts/create-admin.ts",
     "worker": "node dist/worker.js",
     "worker:dev": "ts-node --transpile-only src/worker.ts"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }

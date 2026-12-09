@@ -18,6 +18,10 @@ BullMQ · S3-compatible object storage (Cloudflare R2; SeaweedFS locally) · sha
 ([`ml/`](ml): datasets, preprocessing, training, [model card](ml/MODEL_CARD.md)) live in this
 repository.
 
+## Deployment
+
+Free-plan hosting (Vercel, Render, Neon, Cloudflare R2, Brevo), step by step: [`docs/deploy.md`](docs/deploy.md).
+
 ## Prerequisites
 
 - **Node.js 24 LTS** (see [`.nvmrc`](.nvmrc)) and npm
