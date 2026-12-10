@@ -53,6 +53,14 @@ export const envSchema = z
     RESEND_API_KEY: z.string().min(10).optional(),
     BREVO_API_KEY: z.string().min(10).optional(),
 
+    // Demo only: extra organization domains besides *.gov.bd, comma-separated (e.g. "diu.edu.bd").
+    // Leave empty in real use. Read by organizations.schemas.ts.
+    ORG_DEMO_DOMAINS: z
+      .string()
+      .trim()
+      .regex(/^$|^@?[a-z0-9.-]+(\s*,\s*@?[a-z0-9.-]+)*$/i, 'comma-separated domains')
+      .optional(),
+
     // S3-compatible object storage: SeaweedFS locally, Cloudflare R2 in staging/production.
     STORAGE_ENDPOINT: z.url({ protocol: /^https?$/ }),
     STORAGE_REGION: z.string().min(1).max(50).default('auto'),

@@ -1,5 +1,9 @@
 import { ORGANIZATION_ROLE_PERMISSIONS, OrganizationPermission } from '../access/permissions';
-import { officialDomainSchema } from './organizations.schemas';
+import {
+  demoOfficialDomains,
+  isAllowedOfficialDomain,
+  officialDomainSchema,
+} from './organizations.schemas';
 import { isOnOfficialDomain } from './organizations.service';
 
 describe('official government domain', () => {
@@ -19,6 +23,38 @@ describe('official government domain', () => {
     '.gov.bd',
   ])('rejects %p', (value) => {
     expect(officialDomainSchema.safeParse(value).success).toBe(false);
+  });
+});
+
+describe('demo organization domains', () => {
+  it('parses a comma-separated list and drops invalid entries', () => {
+    expect(demoOfficialDomains(' DIU.edu.bd, @example.org , not a domain,')).toEqual([
+      'diu.edu.bd',
+      'example.org',
+    ]);
+    expect(demoOfficialDomains(undefined)).toEqual([]);
+  });
+
+  it('allows a listed demo domain and its subdomains only', () => {
+    expect(isAllowedOfficialDomain('diu.edu.bd', ['diu.edu.bd'])).toBe(true);
+    expect(isAllowedOfficialDomain('cse.diu.edu.bd', ['diu.edu.bd'])).toBe(true);
+    expect(isAllowedOfficialDomain('evildiu.edu.bd', ['diu.edu.bd'])).toBe(false);
+    expect(isAllowedOfficialDomain('diu.edu.bd', [])).toBe(false);
+    expect(isAllowedOfficialDomain('dncc.gov.bd', [])).toBe(true);
+  });
+
+  it('applies ORG_DEMO_DOMAINS to the schema at validation time', () => {
+    const before = process.env.ORG_DEMO_DOMAINS;
+    try {
+      delete process.env.ORG_DEMO_DOMAINS;
+      expect(officialDomainSchema.safeParse('diu.edu.bd').success).toBe(false);
+      process.env.ORG_DEMO_DOMAINS = 'diu.edu.bd';
+      expect(officialDomainSchema.parse('DIU.edu.bd')).toBe('diu.edu.bd');
+      expect(officialDomainSchema.safeParse('gmail.com').success).toBe(false);
+    } finally {
+      if (before === undefined) delete process.env.ORG_DEMO_DOMAINS;
+      else process.env.ORG_DEMO_DOMAINS = before;
+    }
   });
 });
 

@@ -8,6 +8,28 @@ export const GOVERNMENT_DOMAIN_SUFFIXES = ['.gov.bd'] as const;
 
 const domainPattern = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
+/**
+ * Extra non-government domains allowed for demos (ORG_DEMO_DOMAINS, comma-separated).
+ * Empty by default, so only government domains are accepted. Read at validation time so the
+ * deployed value applies without code changes. See docs/deploy.md.
+ */
+export function demoOfficialDomains(raw = process.env.ORG_DEMO_DOMAINS): string[] {
+  return (raw ?? '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase().replace(/^@/, ''))
+    .filter((value) => domainPattern.test(value));
+}
+
+export function isAllowedOfficialDomain(
+  domain: string,
+  demoDomains: readonly string[] = demoOfficialDomains(),
+): boolean {
+  return (
+    GOVERNMENT_DOMAIN_SUFFIXES.some((suffix) => domain.endsWith(suffix)) ||
+    demoDomains.some((demo) => domain === demo || domain.endsWith(`.${demo}`))
+  );
+}
+
 export const officialDomainSchema = z
   .string()
   .trim()
@@ -17,7 +39,7 @@ export const officialDomainSchema = z
     z
       .string()
       .regex(domainPattern, 'Enter a domain such as example.gov.bd.')
-      .refine((value) => GOVERNMENT_DOMAIN_SUFFIXES.some((suffix) => value.endsWith(suffix)), {
+      .refine((value) => isAllowedOfficialDomain(value), {
         message: `Must be a government domain ending in ${GOVERNMENT_DOMAIN_SUFFIXES.join(' or ')}.`,
       }),
   );

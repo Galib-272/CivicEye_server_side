@@ -105,9 +105,18 @@ DATABASE_URL="<Neon connection string>" npm run admin:create
 It asks for an email, a name and a password (typed hidden) and creates a verified Super Admin
 directly in the online database. Two-factor setup is required at the first sign-in. To make an
 account you already registered a Super Admin instead, add `-- --promote-existing`. Afterwards,
-clear the command from your shell history (`history -c`), since it contains the database password.
+clear the command from your shell history, since it contains the database password. In bash run
+`history -c`; in zsh (the macOS default) close the window, then run
+`LC_ALL=C sed -i '' '/DATABASE_URL=/d' ~/.zsh_history`.
 
-## 7. Check
+## 7. Demo organizations (optional)
+
+Verifying an organization sends a link to an address on its official `*.gov.bd` domain. For a demo
+without such a mailbox, set `ORG_DEMO_DOMAINS` on Render to a domain you can receive mail on (for
+example `diu.edu.bd`, comma-separate several). Organizations may then use that domain, and the
+verification link goes to your own address there. Remove the variable for real use.
+
+## 8. Check
 
 - Home page, map and public reports load (the first request may take a minute while Render wakes).
 - Register, confirm the email, sign in, submit a report with a photo.
