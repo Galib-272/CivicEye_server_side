@@ -10,7 +10,8 @@ services:
     rootDir: .
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health/live
-    autoDeploy: true
+    # Deploys come from CI (.github/workflows/ci.yml) once every test passes.
+    autoDeploy: false
     envVars:
       - key: NODE_ENV
         value: production

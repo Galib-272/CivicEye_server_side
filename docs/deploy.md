@@ -163,5 +163,13 @@ after setting a password with **Forgot password**.
 
 ## Updating
 
-Pushing to `main` redeploys both automatically (Render `autoDeploy`, Vercel Git integration).
-Database migrations run when the API starts.
+Pushing to `main` redeploys both automatically:
+
+- **Website:** Vercel's Git integration deploys every push.
+- **API:** the CI workflow's last job calls Render's Deploy Hook, but only after lint, types,
+  unit, integration and AI-service tests all pass, so a failing push never reaches the live API.
+  One-time setup: copy the hook from Render → the service → **Settings** → **Deploy Hook**, then
+  add it on GitHub → the repository → **Settings** → **Secrets and variables** → **Actions** →
+  **New repository secret**, named `RENDER_DEPLOY_HOOK_URL`. Without it the job skips with a note.
+  The hook is a secret: anyone with it can start deploys, so regenerate it on Render if it leaks.
+  Database migrations run when the API starts.

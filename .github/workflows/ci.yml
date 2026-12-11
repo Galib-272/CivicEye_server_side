@@ -63,3 +63,21 @@ jobs:
       - name: Model files match the manifest checksums, and the service tests pass
         working-directory: ai-services
         run: pytest
+
+  deploy:
+    name: Deploy to Render
+    # Only pushes to main, and only after every check above has passed.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, integration, ai-service]
+    runs-on: ubuntu-latest
+    env:
+      # Render → civiceye-api-ra28 → Settings → Deploy Hook, saved as a repository secret.
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+    steps:
+      - name: Skip when no deploy hook is set
+        if: env.RENDER_DEPLOY_HOOK_URL == ''
+        run: echo "::notice::RENDER_DEPLOY_HOOK_URL is not set, so this push was not deployed."
+      - name: Ask Render to deploy this commit
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        # The hook URL is a secret: never print it or Render's reply.
+        run: curl --fail --silent --show-error --retry 3 --retry-all-errors -X POST "$RENDER_DEPLOY_HOOK_URL" -o /dev/null
