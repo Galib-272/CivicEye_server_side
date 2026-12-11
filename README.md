@@ -1,278 +1,223 @@
-# CivicEye — server
+<div align="center">
 
-Backend for **CivicEye**, a civic issue reporting, tracking and resolution platform. Citizens
-report problems such as potholes or broken streetlights, the responsible organization reviews and
-repairs them, and an authorized person verifies the work.
+<img src="docs/banner.svg" alt="CivicEye API — reports, review, field work, maps and audit" width="100%" />
 
-The web app lives in a separate repository: [CivicEye_client_side](https://github.com/Galib-272/CivicEye_client_side).
+<br />
 
-> **Status: Phase 3 (organizations).** Accounts and access control (Phase 2) plus
-> organizations: Super Admin creation and verification, members and invitations, issue
-> categories, and service areas stored in PostGIS. Reports, maps and AI come in later phases.
-> See the [decision register](docs/decision-register.md) for what is decided and what is open.
+[![Live API](https://img.shields.io/badge/Live_API-health_check-2a9d8f?style=for-the-badge&logo=render&logoColor=white)](https://civiceye-api-ra28.onrender.com/api/v1/health/live)
+[![Live website](https://img.shields.io/badge/Live_website-open_CivicEye-e76f51?style=for-the-badge&logo=vercel&logoColor=white)](https://civic-eye-client-side.vercel.app)
+[![Website repo](https://img.shields.io/badge/Website_repo-GitHub-264653?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Galib-272/CivicEye_client_side)
 
-## Stack
+![Node.js 24](https://img.shields.io/badge/Node.js_24-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS_12-E0234E?style=flat-square&logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![PostgreSQL + PostGIS](https://img.shields.io/badge/PostgreSQL_+_PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma_7-2D3748?style=flat-square&logo=prisma&logoColor=white)
+![Redis + BullMQ](https://img.shields.io/badge/Redis_+_BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=flat-square&logo=socketdotio&logoColor=white)
+![Python AI service](https://img.shields.io/badge/FastAPI_+_PyTorch-009688?style=flat-square&logo=fastapi&logoColor=white)
 
-NestJS (modular monolith) · TypeScript · PostgreSQL 17 + PostGIS 3 via Prisma · Redis ·
-BullMQ · S3-compatible object storage (Cloudflare R2; SeaweedFS locally) · sharp · OpenAPI. The internal AI service ([`ai-services/`](ai-services), Python FastAPI) and the ML work
-([`ml/`](ml): datasets, preprocessing, training, [model card](ml/MODEL_CARD.md)) live in this
-repository.
+**The backend of CivicEye, a civic issue platform for Bangladesh.**<br />
+Citizens report potholes, broken streetlights and blocked drains. A verified city organization reviews each report, sends a worker, and checks the repair before the report is closed.
 
-## Deployment
+</div>
 
-Free-plan hosting (Vercel, Render, Neon, Cloudflare R2, Brevo), step by step: [`docs/deploy.md`](docs/deploy.md).
+---
 
-## Prerequisites
+## 📊 At a glance
 
-- **Node.js 24 LTS** (see [`.nvmrc`](.nvmrc)) and npm
-- **Docker** for PostgreSQL/PostGIS and Redis, and for the integration tests. Either Docker
-  Desktop, or [Colima](https://github.com/abiosoft/colima) with the `docker` CLI and Docker
-  Compose. With Colima, start it with `colima start --vm-type vz --cpu 2 --memory 4 --disk 20`
-  and, before running the integration tests:
+<div align="center">
 
-  ```bash
-  export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock
-  export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
-  ```
+|   🔌 API operations   |  🗄️ Database tables  | 🧪 Unit tests |  🐳 Integration tests   | 🧩 Feature modules |
+| :-------------------: | :------------------: | :-----------: | :---------------------: | :----------------: |
+|        **149**        |        **42**        |   **1,417**   |         **137**         |       **16**       |
+| documented in OpenAPI | PostgreSQL + PostGIS |  all passing  | real Postgres and Redis |   one NestJS app   |
 
-PostGIS runs from a small image built from [`docker/postgis/Dockerfile`](docker/postgis/Dockerfile)
-(official `postgres:17` plus PostGIS from the PGDG repository), because the upstream
-`postgis/postgis` images are published for amd64 only and do not run natively on Apple silicon.
+</div>
 
-## Local setup
+## 🧭 What happens to a report
+
+Every status change goes through one transition table. It checks who is acting, the current status, the reason and the version, and writes the history in the same database transaction.
+
+```mermaid
+flowchart TD
+  A([📸 Citizen reports]) --> B[Submitted]
+  B --> C{Reviewer}
+  C -- needs details --> D[Needs information] --> C
+  C -- not valid --> R[Rejected]
+  C -- other city --> T[Transferred] --> B
+  C -- valid --> E[Accepted] --> F[Assigned to a worker]
+  F --> G[In progress] --> H[Work submitted<br/>with after photos]
+  H --> V{Someone else verifies}
+  V -- not good enough --> G
+  V -- approved --> I([✅ Resolved])
+  I -- citizen says not fixed --> RO[Reopened] --> C
+  I -- after 14 days --> Z([Closed])
+```
+
+> The person who verifies the work can never be the person who did it. The server checks the assignment and the submission, not only the role.
+
+## ✨ What the API does
+
+|     | Area                     | Highlights                                                                                                                                                                                |
+| :-: | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔐  | **Accounts**             | Server-side sessions in `HttpOnly` cookies, CSRF tokens, Argon2id passwords, two-factor codes with backup codes (required for Super Admins), "sign out other devices"                     |
+| 🏛️  | **Organizations**        | Created by a Super Admin and verified through an official government email domain. Members are Org Admins, Reviewers or Workers. Invitations are single-use and expire after 7 days       |
+| 🗺️  | **Service areas**        | GeoJSON city boundaries stored in PostGIS. A report is routed to the verified organization that covers its location; reports no one covers go to Super Admin triage                       |
+| 📸  | **Photos**               | Uploaded straight from the browser to storage with a 5-minute signed link. A background worker checks the file by its content, removes all metadata (including GPS) and makes a thumbnail |
+| 🧑‍⚖️  | **Review**               | Queue by status, information requests, transfer to another city, internal notes and public updates. Organizations never see who reported an issue                                         |
+| 🦺  | **Field work**           | Assign, accept or decline, progress notes with photos, completion evidence, verification, reopen                                                                                          |
+| 📍  | **Map and duplicates**   | Map search inside a box, organization outlines, nearby reports before submitting, and duplicate suggestions by category and distance                                                      |
+| 🔔  | **Notifications**        | Outbox pattern: every change saves an event in the same transaction, workers turn it into in-app notifications, emails (Brevo) and live Socket.IO pings                                   |
+| 📈  | **Dashboards**           | Personal, worker, organization and platform dashboards. Times show the median, 90th percentile and average, and say when there are too few cases to judge                                 |
+| 🛡️  | **Moderation and audit** | Flags, escalations and Super Admin decisions with a reason. Security events go to an append-only audit log, enforced by a database trigger                                                |
+| 🤖  | **Advisory AI**          | An optional Python service suggests the type of road damage in each photo. Reviewers see it, decide themselves, and can mark whether it was right                                         |
+
+## 🔒 Privacy and safety by design
+
+- 🙈 **Reporters stay anonymous.** Public responses never include the reporter, and public locations are rounded to about 100 m.
+- 🚪 **No guessing accounts.** Register and forgot-password answer the same way for known and unknown emails.
+- 🧱 **Every route declares its access.** A route must be marked public or list its permissions, or the API refuses to start.
+- 🏢 **Organization access comes only from membership.** Other organizations, and even Super Admins without a membership, get "not found".
+- 🔁 **Safe retries.** Submitting needs an `Idempotency-Key`, so double clicks never create two reports. Edits need `If-Match`, so two people can't overwrite each other.
+- 🧾 **History can't be rewritten.** Status history, review decisions, notes and audit entries are append-only in the database.
+- ⚙️ **Settings are checked at startup.** A bad setting stops the API with the variable's name, never its value.
+
+## 🤖 The road damage model
+
+The AI part lives in this repository: [`ml/`](ml) has the data pipeline and training, and [`ai-services/`](ai-services) is the FastAPI service that runs the model.
+
+|                  |                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Answers**      | pothole · crack · asphalt damage · no damage, plus boxes around the damage and warnings for dark or blurry photos                                       |
+| **How**          | Two steps (damage or not, then which kind). Each step averages a fine-tuned MobileNetV3 and a hybrid model (CNN plus handcrafted features, PCA and SVM) |
+| **Data**         | 2,204 photos of Bangladeshi roads from two public CC BY 4.0 datasets, duplicates removed, split by location                                             |
+| **Test results** | **96.5% accuracy**, 94.9% macro F1, 99.5% top-2 accuracy on 201 unseen photos                                                                           |
+| **Speed**        | About 0.2 s per photo on a laptop CPU                                                                                                                   |
+
+It is **decision support only**: it never accepts, rejects or moves a report. Full details and limits are in the [model card](ml/MODEL_CARD.md). It is switched off in the live demo, because the free server has 512 MB of memory and the model needs about 530 MB.
+
+## 🏗️ How it fits together
+
+```mermaid
+flowchart LR
+  W[🖥️ Next.js website<br/>Vercel] -- "/api/*" --> API[⚙️ NestJS API<br/>Render]
+  W -. live pings .-> API
+  API --> DB[(🐘 PostgreSQL + PostGIS<br/>Neon)]
+  API --> Q[(🧰 Redis<br/>sessions · queues)]
+  Q --> WK[🔧 Workers<br/>photos · email · AI]
+  WK --> S3[(🖼️ Photo storage<br/>S3-compatible)]
+  WK --> M[✉️ Brevo email]
+  WK -. optional .-> AI[🤖 FastAPI AI service]
+  W -- signed upload --> S3
+```
+
+| Layer        | Technology                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| API          | NestJS 12, TypeScript, Zod validation, OpenAPI (Swagger UI)                                     |
+| Data         | PostgreSQL 17 with PostGIS 3, Prisma 7, 11 migrations                                           |
+| Jobs         | Redis with BullMQ for photos, emails, AI analysis and scheduled tasks                           |
+| Live updates | Socket.IO with one-time connection tickets                                                      |
+| Photos       | Any S3-compatible storage (SeaweedFS locally, Neon Object Storage live), `sharp` for processing |
+| Email        | Mailpit locally, Brevo HTTPS API live                                                           |
+| Logs         | Pino, with a request ID on every response and log line                                          |
+| AI           | Python 3.12, FastAPI, PyTorch, scikit-learn                                                     |
+
+## 🚀 Run it locally
+
+You need **Node.js 24** and **Docker** (Docker Desktop, or Colima on a Mac).
 
 ```bash
-docker compose up -d --build     # or: docker-compose up -d --build
+git clone https://github.com/Galib-272/CivicEye_server_side.git
+cd CivicEye_server_side
+docker compose up -d --build   # PostgreSQL + PostGIS, Redis, Mailpit, photo storage
 cp .env.example .env
 npm install
 npm run db:migrate
-npm run dev
-npm run worker:dev               # second terminal: processes uploaded photos
+npm run admin:create           # your first Super Admin
+npm run dev                    # API
+npm run worker:dev             # second terminal: photos, emails, notifications
 ```
 
-- API: <http://localhost:4000>
-- API docs: <http://localhost:4000/api/docs>
-- Readiness: <http://localhost:4000/api/v1/health/ready>
-- Development mail (Mailpit, used from Phase 2): <http://localhost:8025>
-- Local object storage (SeaweedFS S3 API): <http://127.0.0.1:8333>
+| Open                 | Address                                   |
+| -------------------- | ----------------------------------------- |
+| API docs (Swagger)   | http://localhost:4000/api/docs            |
+| Health               | http://localhost:4000/api/v1/health/ready |
+| Test inbox (Mailpit) | http://localhost:8025                     |
 
-## Commands
+Then start the [website](https://github.com/Galib-272/CivicEye_client_side) and open http://localhost:3000.
 
-| Task                             | Command                                   |
-| -------------------------------- | ----------------------------------------- |
-| Develop (watch mode)             | `npm run dev`                             |
-| Background worker (watch / prod) | `npm run worker:dev` / `npm run worker`   |
-| Lint / format check              | `npm run lint` / `npm run format:check`   |
-| Type check                       | `npm run typecheck`                       |
-| Unit tests                       | `npm test`                                |
-| Integration tests (needs Docker) | `npm run test:integration`                |
-| Build / start                    | `npm run build` / `npm start`             |
-| Apply migrations                 | `npm run db:migrate`                      |
-| Create a migration               | `npm run db:migrate:dev -- --name <name>` |
-| Export OpenAPI                   | `npm run openapi:export`                  |
-| Create a Super Admin             | `npm run admin:create`                    |
+<details>
+<summary><b>Using Colima instead of Docker Desktop</b></summary>
 
-**After changing an API endpoint**, run `npm run openapi:export` and commit
-`openapi/openapi.json`. CI fails if it is stale. The web app copies this file
-(`npm run api:sync` in the client repository) to regenerate its typed API client.
+```bash
+colima start --vm-type vz --cpu 2 --memory 4 --disk 20
+export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+```
 
-## Environment variables (`.env`)
+PostGIS runs from a small image built from [`docker/postgis/Dockerfile`](docker/postgis/Dockerfile), because the official PostGIS images don't run natively on Apple silicon.
 
-Validated at startup: the API exits with a list of invalid variable names (never their values).
+</details>
 
-| Variable                    | Required | Default                 | Purpose                                             |
-| --------------------------- | -------- | ----------------------- | --------------------------------------------------- |
-| `NODE_ENV`                  | yes      | —                       | `development`, `test`, `staging` or `production`    |
-| `PORT`                      | no       | `4000`                  | HTTP port                                           |
-| `WEB_URL`                   | yes      | —                       | Frontend URL; its origin is the allowed CORS origin |
-| `CORS_EXTRA_ORIGINS`        | no       | empty                   | Extra allowed origins, comma-separated              |
-| `TRUST_PROXY`               | no       | `false`                 | Set `true` only behind a trusted reverse proxy      |
-| `DATABASE_URL`              | yes      | —                       | PostgreSQL (with PostGIS) connection string         |
-| `REDIS_URL`                 | yes      | —                       | Redis connection string (`redis://` or `rediss://`) |
-| `LOG_LEVEL`                 | no       | `info`                  | `fatal` … `trace`, or `silent`                      |
-| `OPENAPI_ENABLED`           | no       | on except in production | Serve Swagger UI at `/api/docs`                     |
-| `RATE_LIMIT_WINDOW_SECONDS` | no       | `60`                    | Global rate-limit window                            |
-| `RATE_LIMIT_MAX_REQUESTS`   | no       | `300`                   | Requests allowed per client per window              |
-| `HEALTH_CHECK_TIMEOUT_MS`   | no       | `2000`                  | Timeout per dependency in the readiness check       |
+<details>
+<summary><b>All commands</b></summary>
 
-| `SESSION_COOKIE_SECURE` | no | on in staging/production | HTTPS-only session cookie |
-| `MFA_ENCRYPTION_KEY` | yes | — | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts two-factor secrets. The `.env.example` value is a public placeholder and is rejected in staging/production. |
-| `EMAIL_PROVIDER` | no | `smtp` | `smtp` (Mailpit locally) or `resend` |
-| `EMAIL_FROM` | yes | — | Sender, e.g. `"CivicEye <no-reply@your-domain>"` (quote it) |
-| `SMTP_URL` | when `smtp` | — | e.g. `smtp://127.0.0.1:1025` for Mailpit |
-| `RESEND_API_KEY` | when `resend` | — | From the Resend dashboard. Sending to real users needs a domain verified in Resend. |
+| Task                             | Command                                                          |
+| -------------------------------- | ---------------------------------------------------------------- |
+| Develop / background worker      | `npm run dev` / `npm run worker:dev`                             |
+| Lint / format check / type check | `npm run lint` / `npm run format:check` / `npm run typecheck`    |
+| Unit tests                       | `npm test`                                                       |
+| Integration tests (needs Docker) | `npm run test:integration`                                       |
+| Build / start                    | `npm run build` / `npm start`                                    |
+| Apply / create a migration       | `npm run db:migrate` / `npm run db:migrate:dev -- --name <name>` |
+| Export the OpenAPI file          | `npm run openapi:export`                                         |
+| Create a Super Admin             | `npm run admin:create`                                           |
 
-| `STORAGE_ENDPOINT` | yes | — | S3-compatible endpoint (`http://127.0.0.1:8333` locally; the R2 account endpoint in staging/production) |
-| `STORAGE_REGION` | no | `auto` | Region (R2 uses `auto`) |
-| `STORAGE_BUCKET` | yes | — | Bucket for report photos |
-| `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | yes | — | Storage credentials (local values are in `docker/seaweedfs/s3.json`) |
-| `STORAGE_FORCE_PATH_STYLE` | no | `false` | `true` for local SeaweedFS |
-| `STORAGE_CREATE_BUCKET` | no | `false` | Create the bucket and its CORS rule at startup; development/test only (rejected in staging/production) |
-| `RUN_WORKERS` | no | `false` | Run background jobs (photo processing, AI analysis) inside this process |
-| `AI_ENABLED` | no | `false` | Send report photos to the AI service for advisory suggestions; `false` stops new analyses at once |
-| `AI_SERVICE_URL` | when AI on | — | Private address of the AI service (`http://127.0.0.1:8090` locally) |
-| `AI_SERVICE_TOKEN` | when AI on | — | Shared secret with the AI service, 32+ characters |
-| `AI_REQUEST_TIMEOUT_MS` | no | `20000` | Time allowed for one photo analysis |
+After changing an endpoint, run `npm run openapi:export` and commit `openapi/openapi.json`. The website builds its typed API client from this file, and CI fails if it is out of date.
 
-## Accounts and access control
+</details>
 
-- **Sessions** are server-managed: the browser holds an opaque random token in an `HttpOnly`,
-  `SameSite=Lax` cookie; Redis stores the session under a SHA-256 hash of that token, and
-  PostgreSQL keeps metadata so users can see and sign out their devices. Lifetimes: citizens
-  7 days (24 h idle), Super Admins 12 hours (30 min idle). If Redis is unavailable, sign-in and
-  session checks fail closed.
-- **CSRF**: state-changing requests must send the `x-csrf-token` header (returned by
-  `POST /auth/login` and `GET /auth/me`) and come from an allowed origin. The web app and API must
-  be served from the same site (e.g. `example.org` and `api.example.org`) for cookies to work.
-- **Permissions**: every route must declare `@Public()` or `@RequirePermissions(...)`; the API
-  refuses to start otherwise. Role→permission maps are in
-  [`src/modules/access/permissions.ts`](src/modules/access/permissions.ts). Organization
-  permissions come only from an active membership in that organization, never from a platform role.
-- **Passwords**: Argon2id; 12–128 characters, not common or containing the user's name/email.
-- **Two-factor**: TOTP authenticator apps plus 10 one-time backup codes; required for Super Admins.
-- **Account enumeration**: register and forgot-password respond identically for known and
-  unknown emails; login gives the same error for a wrong password and an unknown email.
-- **Emails** (verification, reset, notices) are sent in the background; links carry tokens in the
-  URL fragment, which browsers never send to servers. Reliable retries arrive with the
-  notification outbox in Phase 7.
-- **Audit log**: security events are written to `audit_logs`, which a database trigger makes
-  append-only.
-- **First admin**: there is no public way to become an administrator. Run `npm run admin:create`
-  on a machine with database access; two-factor setup is enforced at first sign-in.
+## ☁️ Live deployment (all free plans)
 
-## Organizations
+| Part                       | Service                        |
+| -------------------------- | ------------------------------ |
+| Website                    | Vercel                         |
+| API and background workers | Render web service (Singapore) |
+| Queue                      | Render Key Value (Redis)       |
+| Database                   | Neon PostgreSQL + PostGIS      |
+| Photos                     | Neon Object Storage            |
+| Email                      | Brevo                          |
 
-- **Creation and verification** (Super Admin only): an organization is created with its official
-  government email domain (`*.gov.bd`). A named contact on that domain confirms through a
-  single-use email link; only then can a Super Admin approve. Decisions are kept in an
-  append-only history and the audit log. Suspending an organization removes members' access.
-- **Roles**: Org Admin (profile, members, categories), Reviewer (reviews reports and verifies
-  work) and Worker. Access comes only from an active membership; other organizations — and Super
-  Admins without a membership — get `NOT_FOUND`. The last Org Admin cannot be removed or demoted.
-- **Invitations** are single-use, expire after 7 days, and can only be accepted by the invited,
-  verified email address.
-- **Service areas** are uploaded by Super Admins as GeoJSON (Polygon/MultiPolygon, WGS84, at most
-  5 MB, 50,000 points, 10,000 km²). Invalid shapes are rejected, never repaired. Overlaps between
-  organizations are reported, not resolved (policy still open). `POST /locations/organization-match`
-  returns verified organizations covering a point. All geometry is EPSG:4326; areas are computed on
-  the ellipsoid.
-- **Categories** from PRD §5.3 are seeded (Bangla names need native-speaker review) and managed by
-  Super Admins; at most two levels deep.
+> ⏳ The free API sleeps after 15 minutes without visitors, so the first request afterwards can take about a minute.
 
-## Reports and photos
+Step-by-step guide: [`docs/deploy.md`](docs/deploy.md).
 
-- Photos go straight from the browser to storage through a short-lived (5 minute) signed URL.
-  The **worker** (`npm run worker`, or `RUN_WORKERS=true` in the API process) checks each photo
-  by its content, re-encodes it without metadata (GPS included), makes a thumbnail and deletes
-  the original. Run the worker alongside the API, or photos stay "checking".
-- Submitting needs a verified email and an `Idempotency-Key` header; repeating a key returns the
-  same report. Edits need `If-Match: <version>`; a stale version gets `409`, none gets `428`.
-- Status changes go through one transition table (`report-transitions.ts`); status history and
-  edits are append-only in the database.
-- Public responses never include the reporter and round locations to 3 decimals (about 100 m).
-- In staging/production (Cloudflare R2), add a bucket CORS rule allowing `PUT` and `GET` from the
-  web origin with the `Content-Type` header.
+## ✅ Quality checks
 
-## Organization review
+Every push runs [GitHub Actions](.github/workflows/ci.yml): formatting, lint, type checks, unit tests, the build, an OpenAPI freshness check, a production dependency audit, and integration tests against real PostGIS and Redis (including migrations and a schema drift check).
 
-Reviewers (Org Admin and Reviewer roles) work under `/organizations/:organizationId/reports`:
-the review queue, a workspace per report, decisions (start review, request information,
-accept, reject, transfer), internal notes and public updates. Citizens answer information
-requests at `POST /reports/:publicId/additional-information`.
+## 📚 More documentation
 
-- Organizations never see who reported an issue.
-- Every status change goes through the transition table (`report-transitions.ts`) and
-  `applyTransition` (`report-workflow.ts`), which checks the role, the current status, the
-  required reason and the `If-Match` version, then writes the history entry in the same
-  transaction.
-- Review decisions, information requests and answers, transfers and internal notes are
-  append-only in the database; public updates may only be hidden, once, by a Super Admin.
-- A transfer moves the report to another organization covering the location (or back to
-  Super Admin triage) and restarts it at SUBMITTED; the previous organization loses access.
-- Super Admins get an audited read-only view at `/admin/reports/:publicId`.
+| Document                                       | What's inside                                                                                |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [How it works inside](docs/architecture.md)    | Sessions, permissions, review, work, notifications, maps, AI, moderation and API conventions |
+| [Configuration](docs/configuration.md)         | Every environment variable                                                                   |
+| [Deployment](docs/deploy.md)                   | Free-plan hosting, click by click                                                            |
+| [Metrics](docs/metrics.md)                     | How every dashboard number is calculated                                                     |
+| [Decision register](docs/decision-register.md) | What is decided and what is still open                                                       |
+| [Model card](ml/MODEL_CARD.md)                 | The road damage model, its data, scores and limits                                           |
 
-## Assignments and work
+## 📄 License
 
-- Org Admins and Reviewers assign an accepted report to one available Worker
-  (`POST /organizations/:id/reports/:publicId/assign`), reassign or cancel it, verify the
-  completion evidence (`.../verify`: APPROVED, REJECTED or NEEDS_MORE_EVIDENCE), and reopen or
-  close resolved reports. Every action sends `If-Match` with the report version.
-- Workers use `/work`: their tasks, accept or decline, start, progress notes with photos,
-  return the task, and submit completion evidence (description and 1–5 after photos, uploaded
-  with `purpose: WORK_PHOTO`).
-- A verifier can never approve work they did themselves; the server checks the assignment and
-  the submission, not just the current role.
-- Citizens answer "Is it fixed?" on resolved reports (`POST /reports/:publicId/feedback`); the
-  answer is feedback only.
+© 2026 Syed Ahmad Galib. Built as a portfolio project. No open-source licence has been chosen yet, so all rights are reserved.
 
-## Notifications and live updates
+<div align="center">
 
-- Changes record events in the `outbox_events` table in the same transaction. Worker processes
-  turn them into notifications (`GET /notifications`), queue emails and announce live updates.
-  Run the worker (`npm run worker:dev`) or nothing is delivered.
-- Emails contain only the kind of change, the report ID and a link. In staging/production use
-  Brevo's free SMTP relay: `EMAIL_PROVIDER=smtp` and
-  `SMTP_URL=smtp://<login>:<smtp-key>@smtp-relay.brevo.com:587`.
-- Live updates use Socket.IO at `/socket.io`. Browsers get a one-time ticket from
-  `POST /notifications/realtime-ticket` and connect with it; messages contain no data.
-- Resolved reports close automatically after 14 days; reviewers are reminded about tasks not
-  accepted within 48 hours. Super Admins see failures at `GET /admin/delivery-health`.
+<br />
 
-## Map and duplicates
+**Report it. Track it. See it fixed.** 🛠️
 
-- `GET /map/reports` (public reports inside a box, at most 2,000), `GET /map/organizations`
-  (simplified service-area outlines) and `GET /map/nearby` (public reports of the same kind
-  near a point, used before submitting). All coordinates are WGS84; distances are metres.
-- Duplicate candidates are found when a report is submitted or moved: same category family,
-  within the category's radius (`report_categories.duplicate_radius_m`, else the parent's,
-  else 50 m), open or resolved in the last 30 days.
-- Reviewers see candidates (`GET .../duplicates`), search nearby (`GET .../nearby?radius=`),
-  dismiss a pair, or link a report to its original (`POST .../mark-duplicate`, final). The
-  database guarantees that every DUPLICATE report points to its original.
+⭐ _If you like how this backend is built, give it a star!_
 
-## Advisory AI
-
-- When `AI_ENABLED=true`, each photo of a submitted report gets a pending row in
-  `ai_predictions` (in the submission transaction), and the worker sends the processed photo to
-  the AI service ([`ai-services/`](ai-services)). Retries with backoff; after 4 attempts the
-  analysis is `FAILED`. A sweep re-queues analyses that were never picked up. Reports never wait
-  for, depend on or change because of the AI.
-- Reviewers see the latest analysis per photo (`GET .../reports/:publicId/ai`, also under
-  `/admin/reports`), with boxes, quality warnings, matching categories and the model version, and
-  record once whether it was right (`POST .../ai/:predictionId/review`; audited).
-- `GET /admin/ai/status`: switch state, the service's model version, and 7-day counts,
-  correction rate and median time. Model details and limits: [`ml/MODEL_CARD.md`](ml/MODEL_CARD.md).
-
-## Dashboards, moderation and audit
-
-- Dashboards: `GET /users/me/dashboard` (own reports), `GET /users/me/work-dashboard` (own tasks),
-  `GET /organizations/:id/analytics` (Org Admins and Reviewers), `GET /admin/analytics` (Super
-  Admins); optional `from`/`to` (Bangladesh dates, at most 366 days). Every number is defined in
-  [`docs/metrics.md`](docs/metrics.md); durations show median, 90th percentile and mean, and say
-  when there are too few cases (under 5) to judge.
-- Moderation (PRD §28): signed-in users flag public reports and public updates
-  (`POST /reports/:publicId/flags`, 20 per hour); organizations escalate their reports
-  (`POST .../escalate`). Flags join one open case per item. Super Admins decide at
-  `/admin/moderation/cases`: hide or restore a report, hide an update, ask for a correction, warn,
-  suspend, resolve or dismiss; each needs a reason, is audited, and the citizen is notified of
-  hiding, correction requests and warnings. Nothing is decided automatically. Hidden reports leave
-  every public list, page, map and nearby search; the citizen and the organization still see them.
-- Audit views: `GET /admin/audit` (Super Admins, with filters) and
-  `GET /organizations/:id/audit` (Org Admins: the organization's own history, no IP addresses).
-
-## API conventions
-
-- Base path `/api/v1`. Every response uses the standard envelope:
-  `{ success: true, data, meta: { requestId } }` or
-  `{ success: false, error: { code, message, details, requestId } }`.
-- Error `code` values are stable and listed in
-  [`src/common/errors/error-codes.ts`](src/common/errors/error-codes.ts). Only deliberate
-  `AppException` messages reach clients; unexpected errors return `INTERNAL_ERROR` with no internals.
-- Every response carries an `x-request-id` header, also written to every log line.
-- Request bodies, queries and path parameters are validated with Zod via `ZodValidationPipe`.
-
-## CI
-
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs formatting, lint, type checks, unit
-tests, the build, an OpenAPI freshness check and a production dependency audit, plus the
-integration tests against real PostGIS and Redis (including migrations and a schema-drift check).
+</div>
