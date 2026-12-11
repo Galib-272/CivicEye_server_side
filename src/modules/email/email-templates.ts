@@ -179,9 +179,7 @@ function copyFor(template: EmailTemplate, locale: PreferredLocale): Copy {
       };
     case 'password-changed':
       return {
-        subject: bn
-          ? 'আপনার সিভিকআই পাসওয়ার্ড পরিবর্তন হয়েছে'
-          : 'Your CivicEye password was changed',
+        subject: bn ? 'আপনার সিভিকআই পাসওয়ার্ড পরিবর্তন হয়েছে' : 'Your CivicEye password was changed',
         greeting: (name) => (bn ? `প্রিয় ${name},` : `Hello ${name},`),
         paragraphs: [
           bn

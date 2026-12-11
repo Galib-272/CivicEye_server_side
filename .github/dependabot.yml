@@ -9,6 +9,13 @@ updates:
       day: saturday
       timezone: Asia/Dhaka
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7 is a big rewrite; move to it on purpose, not through a weekly update.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Types must match the Node version the code runs on (Node 24).
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
