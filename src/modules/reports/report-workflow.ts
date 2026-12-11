@@ -10,13 +10,13 @@ import {
   type TransitionName,
 } from './report-transitions';
 
-export interface LockedReport {
+interface LockedReport {
   id: string;
   status: ReportStatus;
   version: number;
 }
 
-export interface TransitionOptions {
+interface TransitionOptions {
   /** Null for system actions. */
   actorUserId: string | null;
   /** Recorded in the history, e.g. "citizen", "org_reviewer". */

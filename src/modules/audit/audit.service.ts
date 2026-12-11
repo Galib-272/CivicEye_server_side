@@ -4,7 +4,7 @@ import { getRequestId } from '../../common/http/request-id';
 import { PrismaService } from '../../database/prisma.service';
 import type { Prisma } from '../../generated/prisma/client';
 
-export interface AuditEntry {
+interface AuditEntry {
   action: string;
   result: 'SUCCESS' | 'FAILURE';
   actorUserId?: string | null;

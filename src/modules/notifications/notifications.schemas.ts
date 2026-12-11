@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const NOTIFICATION_TYPES = [
+const NOTIFICATION_TYPES = [
   'REPORT_UNDER_REVIEW',
   'INFORMATION_REQUESTED',
   'REPORT_ACCEPTED',

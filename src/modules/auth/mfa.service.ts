@@ -11,7 +11,7 @@ import type { AuthContext } from './auth-context';
 import { AuthLimits, AuthRateLimiter } from './auth-rate-limiter.service';
 import type { MfaChallengeInput } from './auth.schemas';
 import { decryptSecret, encryptSecret, sha256Hex } from './crypto';
-import { SessionService, type SessionRecord } from './session.service';
+import { SessionService } from './session.service';
 
 const PERIOD_SECONDS = 30;
 const BACKUP_CODE_COUNT = 10;
@@ -209,5 +209,3 @@ export class MfaService {
     return step;
   }
 }
-
-export type RotatedSession = { token: string; record: SessionRecord };

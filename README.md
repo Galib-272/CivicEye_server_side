@@ -30,7 +30,7 @@ Citizens report potholes, broken streetlights and blocked drains. A verified cit
 
 |   🔌 API operations   |  🗄️ Database tables  | 🧪 Unit tests |  🐳 Integration tests   | 🧩 Feature modules |
 | :-------------------: | :------------------: | :-----------: | :---------------------: | :----------------: |
-|        **154**        |        **43**        |   **1,450**   |         **162**         |       **16**       |
+|        **154**        |        **43**        |   **1,460**   |         **164**         |       **16**       |
 | documented in OpenAPI | PostgreSQL + PostGIS |  all passing  | real Postgres and Redis |   one NestJS app   |
 
 </div>

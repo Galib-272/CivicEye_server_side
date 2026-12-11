@@ -11,7 +11,7 @@ import { generateToken, sha256Hex } from './crypto';
 const HOUR = 60 * 60 * 1000;
 
 /** Approved session lifetimes (Phase 2). */
-export const SESSION_LIFETIMES: Record<PlatformRole, { absoluteMs: number; idleMs: number }> = {
+const SESSION_LIFETIMES: Record<PlatformRole, { absoluteMs: number; idleMs: number }> = {
   CITIZEN: { absoluteMs: 7 * 24 * HOUR, idleMs: 24 * HOUR },
   SUPER_ADMIN: { absoluteMs: 12 * HOUR, idleMs: 30 * 60 * 1000 },
 };
@@ -35,12 +35,12 @@ export interface SessionRecord {
   lastPersistedAt: number;
 }
 
-export interface ClientInfo {
+interface ClientInfo {
   ipAddress?: string;
   userAgent?: string;
 }
 
-export type RevokeReason =
+type RevokeReason =
   | 'logout'
   | 'user_revoked'
   | 'password_changed'

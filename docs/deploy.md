@@ -70,6 +70,7 @@ them in spam. A domain verified in Brevo (or Resend) fixes that later.
    | `BREVO_API_KEY`                                       | Brevo API key (step 3)                                                            |
    | `STORAGE_ENDPOINT`                                    | Neon storage S3 endpoint (step 2)                                                 |
    | `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | Neon storage credential (step 2)                                                  |
+   | `PROXY_SHARED_SECRET`                                 | Random text, 32+ characters: run `openssl rand -hex 32` on your Mac               |
 
 3. **Apply**. The first build takes several minutes. When it is live, open
    `https://<your-service>.onrender.com/api/v1/health/live`; it should answer `"status":"ok"`.
@@ -85,12 +86,14 @@ them in spam. A domain verified in Brevo (or Resend) fixes that later.
    | `NEXT_PUBLIC_API_URL`      | The website's own address, e.g. `https://civiceye.vercel.app` |
    | `API_PROXY_TARGET`         | The Render address, e.g. `https://civiceye-api.onrender.com`  |
    | `NEXT_PUBLIC_REALTIME_URL` | The Render address again                                      |
+   | `API_PROXY_SECRET`         | The same random text as `PROXY_SHARED_SECRET` on Render       |
 
 3. **Deploy**. If Vercel gives the project a different address than you expected, update
    `NEXT_PUBLIC_API_URL` here (then **Redeploy**) and `WEB_URL` on Render.
 
 The website calls its own `/api/*`, which Vercel forwards to Render (see `next.config.ts`), so
-sign-in cookies belong to the website's address. Live updates connect to Render directly with
+sign-in cookies belong to the website's address. The shared secret lets the website tell the
+API each visitor's address, so rate limits count visitors one by one; visitors cannot fake it. Live updates connect to Render directly with
 one-time tickets.
 
 ## 6. The first Super Admin

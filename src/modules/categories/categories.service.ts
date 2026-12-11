@@ -46,7 +46,7 @@ export const categorySchema = z.object({
   displayOrder: z.number().int(),
   duplicateRadiusM: z.number().int().nullable(),
 });
-export type CategoryView = z.infer<typeof categorySchema>;
+type CategoryView = z.infer<typeof categorySchema>;
 
 const CATEGORY_SELECT = {
   id: true,

@@ -20,6 +20,12 @@ services:
       # Requests arrive through Vercel and Render's proxies: use the visitor's address for limits.
       - key: TRUST_PROXY
         value: 'true'
+      # Render sits behind Cloudflare, which sets this header and visitors cannot forge it.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      # Random text, the same as API_PROXY_SECRET on Vercel (lets the website name each visitor).
+      - key: PROXY_SHARED_SECRET
+        sync: false
       # One free instance runs the API and the background jobs together.
       - key: RUN_WORKERS
         value: 'true'

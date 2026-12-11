@@ -20,7 +20,7 @@ const ACCEPTED_FORMATS = new Set(['jpeg', 'png', 'webp']);
 
 export class ImageRejectedError extends Error {}
 
-export interface ProcessedImage {
+interface ProcessedImage {
   format: string;
   width: number;
   height: number;

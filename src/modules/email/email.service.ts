@@ -85,7 +85,7 @@ export class BrevoTransport implements EmailTransport {
 export const EMAIL_TRANSPORT = Symbol('EMAIL_TRANSPORT');
 
 /** Waits before retrying an account email; after the last one it is logged as failed. */
-export const ACCOUNT_EMAIL_RETRY_DELAYS_MS = [2_000, 10_000] as const;
+const ACCOUNT_EMAIL_RETRY_DELAYS_MS = [2_000, 10_000] as const;
 
 export function createEmailTransport(config: AppConfig): EmailTransport {
   switch (config.email.provider) {

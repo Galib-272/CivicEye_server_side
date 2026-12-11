@@ -47,7 +47,7 @@ export function roundForPublic(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-export const REPORT_SELECT = {
+const REPORT_SELECT = {
   id: true,
   publicId: true,
   citizenId: true,
@@ -71,7 +71,7 @@ export const REPORT_SELECT = {
   _count: { select: { media: true } },
 } as const;
 
-export type ReportRow = Prisma.ReportGetPayload<{ select: typeof REPORT_SELECT }>;
+type ReportRow = Prisma.ReportGetPayload<{ select: typeof REPORT_SELECT }>;
 
 /**
  * Reports a member of the public may see: public, not withdrawn by the citizen, and not hidden

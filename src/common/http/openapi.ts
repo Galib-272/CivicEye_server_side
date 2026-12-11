@@ -7,7 +7,7 @@ export class ResponseMetaDto {
   requestId!: string;
 }
 
-export class ErrorDetailDto {
+class ErrorDetailDto {
   @ApiProperty({ required: false })
   field?: string;
 
@@ -15,7 +15,7 @@ export class ErrorDetailDto {
   message!: string;
 }
 
-export class ErrorBodyDto {
+class ErrorBodyDto {
   @ApiProperty({ enum: Object.values(ErrorCode), enumName: 'ErrorCode' })
   code!: ErrorCode;
 
@@ -29,7 +29,7 @@ export class ErrorBodyDto {
   requestId!: string;
 }
 
-export class ApiErrorDto {
+class ApiErrorDto {
   @ApiProperty({ enum: [false] })
   success!: false;
 

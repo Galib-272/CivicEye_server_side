@@ -19,7 +19,7 @@ export type EmailTemplate =
  * One sentence per notification type. Deliberately free of report content: emails can be read
  * on shared devices and in notification previews, so they only say what kind of change happened.
  */
-export const NOTIFICATION_SENTENCES: Record<NotificationType, { en: string; bn: string }> = {
+const NOTIFICATION_SENTENCES: Record<NotificationType, { en: string; bn: string }> = {
   REPORT_UNDER_REVIEW: {
     en: 'The responsible organization started reviewing your report.',
     bn: 'দায়িত্বপ্রাপ্ত প্রতিষ্ঠান আপনার রিপোর্ট পর্যালোচনা শুরু করেছে।',

@@ -302,6 +302,25 @@ describe('Map, nearby reports and duplicates (real PostGIS)', () => {
     expect(ids).toContain(existing);
     expect(ids).not.toContain(secret);
 
+    // Distances come from the public, rounded location (23.812, 90.423), in 50 m steps, so
+    // asking from the exact spot reveals nothing more than the report page already shows.
+    const hidden = await submit({ latitude: 23.81234, longitude: 90.42345 });
+    const fromExactSpot = await anonymous
+      .get(`/map/nearby?latitude=23.81234&longitude=90.42345&categoryId=${potholeId}`)
+      .expect(200);
+    const found = (
+      fromExactSpot.body as Body<Array<{ publicId: string; distanceM: number }>>
+    ).data.find((item) => item.publicId === hidden);
+    expect(found?.distanceM).toBe(50);
+    const fromRoundedSpot = await anonymous
+      .get(`/map/nearby?latitude=23.812&longitude=90.423&categoryId=${potholeId}`)
+      .expect(200);
+    expect(
+      (fromRoundedSpot.body as Body<Array<{ publicId: string; distanceM: number }>>).data.find(
+        (item) => item.publicId === hidden,
+      )?.distanceM,
+    ).toBe(0);
+
     // The existing Phase 3 endpoint lists the organizations covering a point.
     const routed = await anonymous
       .post('/locations/organization-match', {

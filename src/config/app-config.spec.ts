@@ -32,10 +32,26 @@ describe('loadConfig', () => {
       port: 4000,
       logLevel: 'info',
       trustProxy: false,
+      clientIp: { header: null, proxySecret: null },
+      databaseConnectTimeoutMs: 15000,
       openApiEnabled: true,
       rateLimit: { windowSeconds: 60, maxRequests: 300 },
       corsOrigins: ['http://localhost:3000'],
     });
+  });
+
+  it('reads the client address settings', () => {
+    const config = loadConfig({
+      ...validEnv,
+      CLIENT_IP_HEADER: ' CF-Connecting-IP ',
+      PROXY_SHARED_SECRET: 'x'.repeat(40),
+    });
+    expect(config.clientIp).toEqual({ header: 'cf-connecting-ip', proxySecret: 'x'.repeat(40) });
+  });
+
+  it('rejects a short proxy secret and an invalid header name', () => {
+    expect(() => loadConfig({ ...validEnv, PROXY_SHARED_SECRET: 'short' })).toThrow();
+    expect(() => loadConfig({ ...validEnv, CLIENT_IP_HEADER: 'bad header' })).toThrow();
   });
 
   it('treats empty values as unset so defaults apply', () => {

@@ -7,21 +7,24 @@ by the owner ([deploy.md](deploy.md)) and are never committed.
 
 ## Server and security
 
-| Variable                    | Required | Default                  | Purpose                                                                                                                               |
-| --------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                  | yes      | —                        | `development`, `test`, `staging` or `production`                                                                                      |
-| `PORT`                      | no       | `4000`                   | HTTP port                                                                                                                             |
-| `WEB_URL`                   | yes      | —                        | Website address; its origin is the allowed CORS origin                                                                                |
-| `CORS_EXTRA_ORIGINS`        | no       | empty                    | Extra allowed origins, comma-separated                                                                                                |
-| `TRUST_PROXY`               | no       | `false`                  | `true` only behind a trusted reverse proxy                                                                                            |
-| `LOG_LEVEL`                 | no       | `info`                   | `fatal` … `trace`, or `silent`                                                                                                        |
-| `OPENAPI_ENABLED`           | no       | on except in production  | Serve Swagger UI at `/api/docs`                                                                                                       |
-| `RATE_LIMIT_WINDOW_SECONDS` | no       | `60`                     | Global rate-limit window                                                                                                              |
-| `RATE_LIMIT_MAX_REQUESTS`   | no       | `300`                    | Requests allowed per client per window                                                                                                |
-| `HEALTH_CHECK_TIMEOUT_MS`   | no       | `2000`                   | Timeout per dependency in the readiness check                                                                                         |
-| `SESSION_COOKIE_SECURE`     | no       | on in staging/production | HTTPS-only session cookie                                                                                                             |
-| `MFA_ENCRYPTION_KEY`        | yes      | —                        | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts two-factor secrets; the example value is rejected in staging/production |
-| `ORG_DEMO_DOMAINS`          | no       | empty                    | Extra email domains allowed for organizations, comma-separated, for demonstrations only                                               |
+| Variable                      | Required | Default                  | Purpose                                                                                                                               |
+| ----------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                    | yes      | —                        | `development`, `test`, `staging` or `production`                                                                                      |
+| `PORT`                        | no       | `4000`                   | HTTP port                                                                                                                             |
+| `WEB_URL`                     | yes      | —                        | Website address; its origin is the allowed CORS origin                                                                                |
+| `CORS_EXTRA_ORIGINS`          | no       | empty                    | Extra allowed origins, comma-separated                                                                                                |
+| `TRUST_PROXY`                 | no       | `false`                  | `true` only behind a trusted reverse proxy                                                                                            |
+| `CLIENT_IP_HEADER`            | no       | empty                    | Header the host sets and visitors cannot forge, used to identify callers (Render: `cf-connecting-ip`)                                 |
+| `PROXY_SHARED_SECRET`         | no       | empty                    | 32+ random characters, equal to the website's `API_PROXY_SECRET`; lets the website name each visitor                                  |
+| `LOG_LEVEL`                   | no       | `info`                   | `fatal` … `trace`, or `silent`                                                                                                        |
+| `OPENAPI_ENABLED`             | no       | on except in production  | Serve Swagger UI at `/api/docs`                                                                                                       |
+| `RATE_LIMIT_WINDOW_SECONDS`   | no       | `60`                     | Global rate-limit window                                                                                                              |
+| `RATE_LIMIT_MAX_REQUESTS`     | no       | `300`                    | Requests allowed per client per window                                                                                                |
+| `HEALTH_CHECK_TIMEOUT_MS`     | no       | `2000`                   | Timeout per dependency in the readiness check                                                                                         |
+| `DATABASE_CONNECT_TIMEOUT_MS` | no       | `15000`                  | Time allowed to open a database connection (Neon's free plan sleeps)                                                                  |
+| `SESSION_COOKIE_SECURE`       | no       | on in staging/production | HTTPS-only session cookie                                                                                                             |
+| `MFA_ENCRYPTION_KEY`          | yes      | —                        | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts two-factor secrets; the example value is rejected in staging/production |
+| `ORG_DEMO_DOMAINS`            | no       | empty                    | Extra email domains allowed for organizations, comma-separated, for demonstrations only                                               |
 
 ## Data
 

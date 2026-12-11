@@ -9,12 +9,14 @@ export interface AppConfig {
   webUrl: string;
   corsOrigins: string[];
   trustProxy: boolean;
+  clientIp: { header: string | null; proxySecret: string | null };
   databaseUrl: string;
   redisUrl: string;
   logLevel: Env['LOG_LEVEL'];
   openApiEnabled: boolean;
   rateLimit: { windowSeconds: number; maxRequests: number };
   healthCheckTimeoutMs: number;
+  databaseConnectTimeoutMs: number;
   session: { cookieSecure: boolean };
   mfaEncryptionKey: Buffer;
   email:
@@ -73,6 +75,10 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       ...env.CORS_EXTRA_ORIGINS.map((o) => new URL(o).origin),
     ],
     trustProxy: env.TRUST_PROXY,
+    clientIp: {
+      header: env.CLIENT_IP_HEADER ?? null,
+      proxySecret: env.PROXY_SHARED_SECRET ?? null,
+    },
     databaseUrl: env.DATABASE_URL,
     redisUrl: env.REDIS_URL,
     logLevel: env.LOG_LEVEL,
@@ -82,6 +88,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       maxRequests: env.RATE_LIMIT_MAX_REQUESTS,
     },
     healthCheckTimeoutMs: env.HEALTH_CHECK_TIMEOUT_MS,
+    databaseConnectTimeoutMs: env.DATABASE_CONNECT_TIMEOUT_MS,
     session: { cookieSecure: env.SESSION_COOKIE_SECURE },
     mfaEncryptionKey: Buffer.from(env.MFA_ENCRYPTION_KEY, 'base64'),
     email:

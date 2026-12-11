@@ -15,7 +15,7 @@ import { RequireOrganizationPermission, RequirePermissions } from '../auth/auth.
 
 const DAY_MS = 86_400_000;
 
-export const auditQuerySchema = z.strictObject({
+const auditQuerySchema = z.strictObject({
   action: z.string().trim().min(1).max(100).optional(),
   actorId: z.uuid().optional(),
   targetType: z.string().trim().min(1).max(50).optional(),
@@ -27,9 +27,9 @@ export const auditQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
-export type AuditQuery = z.infer<typeof auditQuerySchema>;
+type AuditQuery = z.infer<typeof auditQuerySchema>;
 
-export const auditEntrySchema = z.object({
+const auditEntrySchema = z.object({
   id: z.uuid(),
   action: z.string(),
   result: z.string(),

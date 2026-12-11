@@ -14,7 +14,7 @@ end
 return {hits, redis.call('PTTL', KEYS[1])}
 `;
 
-export interface LimitRule {
+interface LimitRule {
   /** Logical bucket, e.g. "login:email". */
   bucket: string;
   limit: number;

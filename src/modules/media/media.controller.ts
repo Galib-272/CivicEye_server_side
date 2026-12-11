@@ -25,7 +25,7 @@ const uploadIntentResponseSchema = z.object({
   expiresAt: z.iso.datetime(),
 });
 
-export const mediaViewSchema = z.object({
+const mediaViewSchema = z.object({
   id: z.uuid(),
   status: z.enum(['PENDING_UPLOAD', 'UPLOADED', 'PROCESSED', 'REJECTED']),
   rejectionReason: z.string().nullable(),

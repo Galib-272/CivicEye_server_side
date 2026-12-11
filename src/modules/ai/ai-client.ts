@@ -8,7 +8,7 @@ export type AiLabel = (typeof AI_LABELS)[number];
 const fraction = z.number().min(0).max(1);
 
 /** The AI service's answer. Checked strictly: nothing unexpected is stored or shown. */
-export const analysisSchema = z.object({
+const analysisSchema = z.object({
   modelVersion: z
     .string()
     .min(1)
@@ -34,13 +34,13 @@ export const analysisSchema = z.object({
   }),
   timingsMs: z.record(z.string().max(30), z.number().min(0)),
 });
-export type Analysis = z.infer<typeof analysisSchema>;
+type Analysis = z.infer<typeof analysisSchema>;
 
 /**
  * Why an analysis failed. `rejected_image`, `bad_response` and `unauthorized` will not change on
  * a retry; the others might.
  */
-export type AiErrorCode =
+type AiErrorCode =
   'unreachable' | 'timeout' | 'server_error' | 'rejected_image' | 'bad_response' | 'unauthorized';
 
 const PERMANENT: ReadonlySet<AiErrorCode> = new Set([

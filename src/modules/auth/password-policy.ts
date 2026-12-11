@@ -5,10 +5,10 @@
  * The blocklist is a built-in set of common passwords that meet the length rule, plus pattern
  * checks. It can be replaced with a larger breached-password list later.
  */
-export const PASSWORD_MIN_LENGTH = 12;
+const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
 
-export type PasswordIssue =
+type PasswordIssue =
   | 'PASSWORD_TOO_SHORT'
   | 'PASSWORD_TOO_LONG'
   | 'PASSWORD_TOO_COMMON'

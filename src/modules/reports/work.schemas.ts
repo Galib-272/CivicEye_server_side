@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { PHOTO_LIMITS } from '../media/image-processing';
 import { category, photo, status } from './reports.schemas';
 
-export const ASSIGNMENT_STATES = [
+const ASSIGNMENT_STATES = [
   'PENDING',
   'ACCEPTED',
   'IN_PROGRESS',
@@ -14,7 +14,7 @@ export const ASSIGNMENT_STATES = [
 ] as const;
 const assignmentState = z.enum(ASSIGNMENT_STATES);
 
-export const EVENT_KINDS = [
+const EVENT_KINDS = [
   'ASSIGNED',
   'ACCEPTED',
   'DECLINED',
@@ -28,7 +28,7 @@ export const EVENT_KINDS = [
   'CANCELLED',
 ] as const;
 
-export const VERIFICATION_OUTCOMES = ['APPROVED', 'REJECTED', 'NEEDS_MORE_EVIDENCE'] as const;
+const VERIFICATION_OUTCOMES = ['APPROVED', 'REJECTED', 'NEEDS_MORE_EVIDENCE'] as const;
 
 /** Worker task list groups and the assignment states each one shows. */
 export const TASK_GROUPS = {
@@ -37,7 +37,7 @@ export const TASK_GROUPS = {
   WAITING: ['COMPLETED'],
   DONE: ['VERIFIED', 'DECLINED', 'RETURNED', 'CANCELLED'],
 } as const;
-export type TaskGroup = keyof typeof TASK_GROUPS;
+type TaskGroup = keyof typeof TASK_GROUPS;
 const taskGroup = z.enum(Object.keys(TASK_GROUPS) as [TaskGroup, ...TaskGroup[]]);
 
 const reason = z.string().trim().min(10).max(1000);

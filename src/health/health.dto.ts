@@ -5,7 +5,7 @@ export class LivenessDto {
   status!: 'ok';
 }
 
-export class ReadinessChecksDto {
+class ReadinessChecksDto {
   @ApiProperty({ enum: ['up', 'down'] })
   database!: 'up' | 'down';
 

@@ -62,7 +62,7 @@ const TRANSITION_AUDIT_ACTION: Record<Transition['action'], string> = {
   reactivate: 'organization.reactivated',
 };
 
-export function emailDomain(email: string): string {
+function emailDomain(email: string): string {
   return email.slice(email.lastIndexOf('@') + 1).toLowerCase();
 }
 

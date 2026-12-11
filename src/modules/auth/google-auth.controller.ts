@@ -26,11 +26,11 @@ import { SessionService } from './session.service';
 /** The state cookie is only ever sent back to the Google routes. */
 const STATE_COOKIE_PATH = '/api/v1/auth/google';
 
-export const signInOptionsSchema = z.object({
+const signInOptionsSchema = z.object({
   google: z.boolean().describe('"Continue with Google" is available.'),
 });
 
-export const signInMethodsSchema = z.object({
+const signInMethodsSchema = z.object({
   password: z.boolean().describe('The account has a password.'),
   google: z
     .object({ email: z.string(), linkedAt: z.iso.datetime() })

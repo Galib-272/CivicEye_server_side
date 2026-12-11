@@ -34,7 +34,7 @@ interface Measured {
   maxY: number;
 }
 
-export interface ServiceAreaView {
+interface ServiceAreaView {
   id: string;
   organizationId: string;
   name: string;

@@ -9,12 +9,12 @@ import {
   type Permission,
 } from './permissions';
 
-export interface PermissionSubject {
+interface PermissionSubject {
   platformRole: PlatformRole;
   emailVerifiedAt: Date | null;
 }
 
-export type PermissionDecision =
+type PermissionDecision =
   { allowed: true } | { allowed: false; reason: 'missing_permission' | 'email_not_verified' };
 
 /** Central authorization decisions. Deny by default: anything not granted is refused. */

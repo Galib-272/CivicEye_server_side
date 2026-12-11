@@ -26,6 +26,15 @@ export const envSchema = z
     WEB_URL: z.url({ protocol: /^https?$/ }),
     CORS_EXTRA_ORIGINS: commaSeparatedOrigins.default([]),
     TRUST_PROXY: booleanString.default(false),
+    // A header the host sets and visitors cannot forge, e.g. "cf-connecting-ip" on Render.
+    CLIENT_IP_HEADER: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-z0-9-]{1,64}$/)
+      .optional(),
+    // Shared with the website's proxy (Vercel, API_PROXY_SECRET) so it can name the visitor.
+    PROXY_SHARED_SECRET: z.string().trim().min(32).max(200).optional(),
 
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
@@ -39,6 +48,8 @@ export const envSchema = z
     RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).max(100000).default(300),
 
     HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().min(100).max(10000).default(2000),
+    // Opening a database connection. Neon's free plan sleeps and takes a few seconds to wake.
+    DATABASE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
 
     // Secure (HTTPS-only) session cookies. Defaults to true in staging and production.
     SESSION_COOKIE_SECURE: booleanString.optional(),

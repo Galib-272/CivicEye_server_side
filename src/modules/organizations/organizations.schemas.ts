@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Approved verification rule: the contact must use an official government email domain.
  * Launch is in Bangladesh, where government bodies use subdomains of gov.bd.
  */
-export const GOVERNMENT_DOMAIN_SUFFIXES = ['.gov.bd'] as const;
+const GOVERNMENT_DOMAIN_SUFFIXES = ['.gov.bd'] as const;
 
 const domainPattern = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 
@@ -66,7 +66,7 @@ const publicPhone = z
   .nullable()
   .optional();
 
-export const profileFieldsSchema = {
+const profileFieldsSchema = {
   description: optionalText(2000),
   website,
   publicEmail,
@@ -111,7 +111,7 @@ export const optionalReasonSchema = z.strictObject({
   reason: z.string().trim().min(5).max(1000).optional(),
 });
 
-export const organizationRoleSchema = z.enum(['ORG_ADMIN', 'ORG_REVIEWER', 'WORKER']);
+const organizationRoleSchema = z.enum(['ORG_ADMIN', 'ORG_REVIEWER', 'WORKER']);
 
 export const inviteSchema = z.strictObject({
   email: z
@@ -174,7 +174,7 @@ export const organizationOverviewSchema = publicOrganizationSchema.extend({
   createdAt: z.iso.datetime(),
 });
 
-export const verificationContactViewSchema = z.object({
+const verificationContactViewSchema = z.object({
   name: z.string(),
   jobTitle: z.string(),
   email: z.string(),
@@ -182,7 +182,7 @@ export const verificationContactViewSchema = z.object({
   linkExpiresAt: z.iso.datetime().nullable(),
 });
 
-export const verificationRecordSchema = z.object({
+const verificationRecordSchema = z.object({
   fromState: verificationState,
   toState: verificationState,
   reason: z.string().nullable(),

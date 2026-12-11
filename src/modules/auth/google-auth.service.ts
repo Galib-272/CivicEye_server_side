@@ -48,7 +48,7 @@ export class GoogleSignInError extends Error {
   }
 }
 
-export interface GoogleSignInResult {
+interface GoogleSignInResult {
   token: string;
   record: SessionRecord;
   user: AuthenticatedUser;

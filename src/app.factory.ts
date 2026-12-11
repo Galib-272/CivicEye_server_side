@@ -7,14 +7,15 @@ import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/errors/http-exception.filter';
+import { clientIpMiddleware } from './common/http/client-ip';
 import { assignRequestId, REQUEST_ID_HEADER } from './common/http/request-id';
 import { ResponseEnvelopeInterceptor } from './common/http/response-envelope.interceptor';
 import type { AppConfig } from './config/app-config';
 import { CSRF_HEADER } from './modules/auth/auth.guard';
 import { ConfiguredIoAdapter } from './modules/notifications/realtime.adapter';
 
-export const API_PREFIX = 'api';
-export const OPENAPI_PATH = 'api/docs';
+const API_PREFIX = 'api';
+const OPENAPI_PATH = 'api/docs';
 
 export async function createApp(config: AppConfig): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config), {
@@ -33,6 +34,8 @@ export function configureApp(app: NestExpressApplication, config: AppConfig): vo
   app.disable('x-powered-by');
   // First middleware: every response, including body-parser errors, carries a request ID.
   app.use(assignRequestId);
+  // Before anything that limits or records by address.
+  app.use(clientIpMiddleware(config.clientIp));
   app.useBodyParser('json', { limit: '100kb' });
   app.use(cookieParser());
 

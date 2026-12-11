@@ -11,7 +11,7 @@ import { z, type ZodType } from 'zod';
 import { ResponseMetaDto } from './openapi';
 
 /** Converts a Zod schema to an OpenAPI 3.0 schema, so validation and docs share one source. */
-export function toOpenApiSchema(schema: ZodType, io: 'input' | 'output' = 'output'): SchemaObject {
+function toOpenApiSchema(schema: ZodType, io: 'input' | 'output' = 'output'): SchemaObject {
   const { $schema: _ignored, ...json } = z.toJSONSchema(schema, {
     target: 'openapi-3.0',
     io,

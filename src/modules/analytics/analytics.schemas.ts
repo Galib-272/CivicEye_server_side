@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 /** Dashboards count days in Bangladesh time (UTC+06:00, no daylight saving). See docs/metrics.md. */
-export const DHAKA_OFFSET = '+06:00';
-export const DEFAULT_RANGE_DAYS = 30;
-export const MAX_RANGE_DAYS = 366;
+const DHAKA_OFFSET = '+06:00';
+const DEFAULT_RANGE_DAYS = 30;
+const MAX_RANGE_DAYS = 366;
 /** Below this many cases a duration is shown as "too few cases to judge" (PRD §24.5). */
 export const MIN_CASES = 5;
 export const TREND_WEEKS = 12;
@@ -56,7 +56,7 @@ export class RangeTooLongError extends Error {
   }
 }
 
-export const durationSchema = z.object({
+const durationSchema = z.object({
   count: z.number().int(),
   medianHours: z.number().nullable(),
   p90Hours: z.number().nullable(),

@@ -1,21 +1,15 @@
 import { z } from 'zod';
 
-export const MODERATION_REASONS = [
+const MODERATION_REASONS = [
   'SPAM_OR_FAKE',
   'OFFENSIVE',
   'PERSONAL_INFORMATION',
   'MISLEADING_PHOTO',
   'OTHER',
 ] as const;
-export const CASE_STATUSES = [
-  'OPEN',
-  'UNDER_REVIEW',
-  'ACTION_REQUIRED',
-  'RESOLVED',
-  'DISMISSED',
-] as const;
+const CASE_STATUSES = ['OPEN', 'UNDER_REVIEW', 'ACTION_REQUIRED', 'RESOLVED', 'DISMISSED'] as const;
 export const OPEN_STATUSES = ['OPEN', 'UNDER_REVIEW', 'ACTION_REQUIRED'] as const;
-export const ACTION_KINDS = [
+const ACTION_KINDS = [
   'START_REVIEW',
   'HIDE_REPORT',
   'RESTORE_REPORT',
@@ -28,7 +22,7 @@ export const ACTION_KINDS = [
 ] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 /** Actions whose message is shown to the citizen, so it must be written. */
-export const NEEDS_MESSAGE: ReadonlySet<ActionKind> = new Set(['REQUEST_CORRECTION', 'WARN_USER']);
+const NEEDS_MESSAGE: ReadonlySet<ActionKind> = new Set(['REQUEST_CORRECTION', 'WARN_USER']);
 
 const details = z.string().trim().max(1000);
 

@@ -8,7 +8,7 @@ import { resolveRequestId } from '../http/request-id';
  * identifiers or other secrets (PRD §12.3, §30.1). Extend this list when adding new
  * sensitive fields rather than relying on callers to omit them.
  */
-export const REDACTED_PATHS = [
+const REDACTED_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
   'req.headers["x-csrf-token"]',

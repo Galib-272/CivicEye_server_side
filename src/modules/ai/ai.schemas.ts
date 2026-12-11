@@ -32,7 +32,7 @@ const categorySchema = z.object({
   nameBn: z.string(),
 });
 
-export const aiPredictionSchema = z.object({
+const aiPredictionSchema = z.object({
   id: z.uuid(),
   mediaId: z.uuid(),
   /** Position of the photo in the report (0 = first). */

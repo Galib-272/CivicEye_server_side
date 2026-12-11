@@ -4,9 +4,9 @@ import { APP_CONFIG, type AppConfig } from '../config/app-config';
 import { PrismaService } from '../database/prisma.service';
 import { REDIS_CLIENT } from '../redis/redis.module';
 
-export type ComponentStatus = 'up' | 'down';
+type ComponentStatus = 'up' | 'down';
 
-export interface ReadinessReport {
+interface ReadinessReport {
   ready: boolean;
   checks: { database: ComponentStatus; redis: ComponentStatus };
 }

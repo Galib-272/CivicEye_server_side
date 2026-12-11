@@ -16,7 +16,7 @@ import {
 export const MEDIA_QUEUE = Symbol('MEDIA_QUEUE');
 export const MEDIA_QUEUE_NAME = 'media-processing';
 
-export interface MediaView {
+interface MediaView {
   id: string;
   status: 'PENDING_UPLOAD' | 'UPLOADED' | 'PROCESSED' | 'REJECTED';
   rejectionReason: string | null;

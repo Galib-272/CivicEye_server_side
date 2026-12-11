@@ -5,8 +5,6 @@ import { applyTransition } from './report-workflow';
 
 /** Assignments a worker is still responsible for (before evidence is submitted). */
 export const OPEN_ASSIGNMENT_STATES: AssignmentState[] = ['PENDING', 'ACCEPTED', 'IN_PROGRESS'];
-/** Assignments that block a new one on the same report (database unique index). */
-export const ACTIVE_ASSIGNMENT_STATES: AssignmentState[] = [...OPEN_ASSIGNMENT_STATES, 'COMPLETED'];
 
 /**
  * Cancels a worker's open assignments in one organization and sends the reports back to

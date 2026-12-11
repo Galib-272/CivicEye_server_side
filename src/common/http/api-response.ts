@@ -8,7 +8,7 @@ export interface ApiSuccess<T> {
   meta: { requestId: string };
 }
 
-export interface PaginationMeta {
+interface PaginationMeta {
   page: number;
   limit: number;
   total: number;

@@ -1,7 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 
 /** Used when neither a category nor its parent has a radius (PRD §10.5). */
-export const DEFAULT_DUPLICATE_RADIUS_M = 50;
+const DEFAULT_DUPLICATE_RADIUS_M = 50;
 /** Resolved or closed reports remain candidates for this long after resolution. */
 export const RESOLVED_CANDIDATE_DAYS = 30;
 

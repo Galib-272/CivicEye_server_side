@@ -60,7 +60,7 @@ export const selfUserSchema = z.object({
   emailVerified: z.boolean(),
 });
 
-export const mfaStateSchema = z.enum(['none', 'pending', 'setup_required', 'verified']);
+const mfaStateSchema = z.enum(['none', 'pending', 'setup_required', 'verified']);
 
 export const authStateSchema = z.object({
   user: selfUserSchema,

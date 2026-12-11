@@ -4,7 +4,7 @@ import type { ReportStatus } from '../../generated/prisma/enums';
 export type TransitionActor =
   'owner' | 'super_admin' | 'org_reviewer' | 'assigned_worker' | 'system';
 
-export interface TransitionRule {
+interface TransitionRule {
   from: ReportStatus[];
   to: ReportStatus;
   actors: TransitionActor[];

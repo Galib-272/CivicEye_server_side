@@ -12,7 +12,7 @@ import { NotificationDispatcher } from './notification-dispatcher.service';
 import { recordEvent } from './outbox';
 
 /** Approved policy: resolved reports close automatically after 14 days unless reopened. */
-export const AUTO_CLOSE_AFTER_MS = 14 * 24 * 3600 * 1000;
+const AUTO_CLOSE_AFTER_MS = 14 * 24 * 3600 * 1000;
 /** Approved policy: reviewers are reminded once when a task is not accepted within 48 hours. */
 export const ACCEPTANCE_REMINDER_AFTER_MS = 48 * 3600 * 1000;
 

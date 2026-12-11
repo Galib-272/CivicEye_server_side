@@ -17,7 +17,7 @@ const longitude = z.coerce.number().min(SERVICE_BOUNDS.minLng).max(SERVICE_BOUND
 const MAX_SPAN_DEGREES = 3;
 const MAX_POINTS = 2000;
 
-export const mapQuerySchema = z
+const mapQuerySchema = z
   .strictObject({
     minLng: z.coerce.number().min(-180).max(180),
     minLat: z.coerce.number().min(-90).max(90),
@@ -70,7 +70,10 @@ const nearbyReportSchema = z.object({
   publicId: z.string(),
   title: z.string(),
   status,
-  /** Rounded to 10 m; the report's own location stays rounded to about 100 m. */
+  /**
+   * Measured from the report's public (rounded) location and rounded to 50 m, so repeated
+   * questions from different points cannot narrow down the exact spot.
+   */
   distanceM: z.number().int(),
   submittedAt: z.iso.datetime(),
 });
@@ -78,6 +81,11 @@ const nearbyReportSchema = z.object({
 /** The citizen's pin may be off by a few metres, so the warning looks a little wider. */
 const NEARBY_FACTOR = 2;
 const NEARBY_MAX_M = 300;
+/** Public locations keep 3 decimal places (about 100 m), as on report pages. */
+const PUBLIC_DECIMALS = 3;
+/** Rounding moves a point by at most about 80 m; search that much wider, then filter. */
+const ROUNDING_SLACK_M = 100;
+const DISTANCE_STEP_M = 50;
 
 /**
  * Public map data (PRD §10.1, §14.9). Only public reports, never withdrawn or duplicates,
@@ -185,19 +193,30 @@ export class MapController {
         SELECT ST_SetSRID(ST_MakePoint(${query.longitude}, ${query.latitude}), 4326)::geography AS g
       ), family AS (
         SELECT COALESCE(parent_id, id) AS root FROM report_categories WHERE id = ${query.categoryId}::uuid
+      ), candidates AS (
+        -- The exact location only narrows the search (it uses the spatial index); the public,
+        -- rounded location decides what is returned and how far away it is.
+        SELECT r.public_id, r.title, r.status, r.submitted_at,
+               ST_Distance(
+                 ST_SetSRID(ST_MakePoint(round(r.longitude, ${PUBLIC_DECIMALS}),
+                                         round(r.latitude, ${PUBLIC_DECIMALS})), 4326)::geography,
+                 point.g
+               ) AS public_distance
+        FROM reports r
+        JOIN report_categories c ON c.id = r.category_id, point, family
+        WHERE r.visibility = 'PUBLIC'
+          AND r.moderation_hidden_at IS NULL
+          AND r.status NOT IN ('WITHDRAWN', 'REJECTED', 'DUPLICATE')
+          AND (r.status NOT IN ('RESOLVED', 'CLOSED')
+               OR r.resolved_at >= now() - make_interval(days => ${RESOLVED_CANDIDATE_DAYS}))
+          AND COALESCE(c.parent_id, c.id) = family.root
+          AND ST_DWithin(r.location, point.g, ${radius + ROUNDING_SLACK_M})
       )
-      SELECT r.public_id, r.title, r.status,
-             (round(ST_Distance(r.location, point.g) / 10) * 10)::int AS distance_m, r.submitted_at
-      FROM reports r
-      JOIN report_categories c ON c.id = r.category_id, point, family
-      WHERE r.visibility = 'PUBLIC'
-        AND r.moderation_hidden_at IS NULL
-        AND r.status NOT IN ('WITHDRAWN', 'REJECTED', 'DUPLICATE')
-        AND (r.status NOT IN ('RESOLVED', 'CLOSED')
-             OR r.resolved_at >= now() - make_interval(days => ${RESOLVED_CANDIDATE_DAYS}))
-        AND COALESCE(c.parent_id, c.id) = family.root
-        AND ST_DWithin(r.location, point.g, ${radius})
-      ORDER BY ST_Distance(r.location, point.g) ASC
+      SELECT public_id, title, status, submitted_at,
+             (round(public_distance / ${DISTANCE_STEP_M}) * ${DISTANCE_STEP_M})::int AS distance_m
+      FROM candidates
+      WHERE public_distance <= ${radius}
+      ORDER BY public_distance ASC, submitted_at DESC
       LIMIT 10`;
     return rows.map((row) => ({
       publicId: row.public_id,
