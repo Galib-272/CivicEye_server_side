@@ -211,7 +211,7 @@ Every push runs [GitHub Actions](.github/workflows/ci.yml): formatting, lint, ty
 
 ## 📄 License
 
-© 2026 Syed Ahmad Galib. Built as a portfolio project. No open-source licence has been chosen yet, so all rights are reserved.
+© 2026 Syed Ahmad Galib. All rights reserved.
 
 <div align="center">
 
