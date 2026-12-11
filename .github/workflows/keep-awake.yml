@@ -1,0 +1,26 @@
+# Render's free plan puts the API to sleep after 15 minutes without visitors, and the
+# first visit after that waits about a minute. This pings the health check every 10
+# minutes during the Bangladesh day (08:00–23:59, Asia/Dhaka = UTC+6), so the site
+# is quick when people use it.
+#
+# Free Render services share 750 hours a month across the workspace. This schedule
+# uses about 16 h × 31 days ≈ 496 hours, which leaves room for the other free service.
+# Pinging all day would use about 744 hours, so don't widen the hours.
+name: Keep the API awake
+
+on:
+  schedule:
+    - cron: '*/10 2-17 * * *' # UTC 02:00–17:59 = 08:00–23:59 in Dhaka
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping the health check
+        run: |
+          curl --silent --show-error --fail --max-time 90 --retry 2 --retry-delay 20 \
+            https://civiceye-api-ra28.onrender.com/api/v1/health/live

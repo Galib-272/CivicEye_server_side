@@ -197,7 +197,7 @@ After changing an endpoint, run `npm run openapi:export` and commit `openapi/ope
 
 > 🚀 Pushing to `main` deploys the API through a Render Deploy Hook, called by CI after every test passes.
 >
-> ⏳ The free API sleeps after 15 minutes without visitors, so the first request afterwards can take about a minute.
+> ⏳ The free API sleeps after 15 minutes without visitors, so the first request afterwards can take about a minute. A [scheduled GitHub Action](.github/workflows/keep-awake.yml) pings it every 10 minutes from 8 am to midnight Bangladesh time, which uses about 496 of the 750 free hours a month. Overnight it still sleeps.
 
 Step-by-step guide: [`docs/deploy.md`](docs/deploy.md).
 
