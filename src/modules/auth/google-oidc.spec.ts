@@ -102,8 +102,8 @@ describe('Google sign-in helpers', () => {
       '/a\nb',
       '/a\u007fb',
       `/${'a'.repeat(600)}`,
-    ])('replaces %p with /account', (path) => {
-      expect(safeNextPath(path)).toBe('/account');
+    ])('replaces %p with /dashboard', (path) => {
+      expect(safeNextPath(path)).toBe('/dashboard');
     });
   });
 
@@ -154,14 +154,14 @@ describe('Google sign-in helpers', () => {
   describe('where the visitor goes afterwards', () => {
     it('finishes two-factor first, keeping the page they wanted', () => {
       expect(successPath('none', '/reports/new')).toBe('/reports/new');
-      expect(successPath('verified', '/account')).toBe('/account');
-      expect(successPath('pending', '/account')).toBe('/two-factor');
+      expect(successPath('verified', '/dashboard')).toBe('/dashboard');
+      expect(successPath('pending', '/dashboard')).toBe('/two-factor');
       expect(successPath('pending', '/reports/new')).toBe('/two-factor?next=%2Freports%2Fnew');
       expect(successPath('setup_required', '/admin')).toBe('/two-factor/setup?next=%2Fadmin');
     });
 
     it('returns to sign-in with the reason', () => {
-      expect(failurePath('cancelled', '/account')).toBe('/sign-in?google=cancelled');
+      expect(failurePath('cancelled', '/dashboard')).toBe('/sign-in?google=cancelled');
       expect(failurePath('failed', '/reports/new')).toBe(
         '/sign-in?google=failed&next=%2Freports%2Fnew',
       );

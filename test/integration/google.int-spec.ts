@@ -181,7 +181,7 @@ describe('Continue with Google (real PostgreSQL and Redis, fake Google)', () => 
       ...account,
       email: 'repeat.new@example.test',
     });
-    expect(landing.pathname).toBe('/en/account');
+    expect(landing.pathname).toBe('/en/dashboard');
     expect(await h.prisma.userIdentity.count({ where: { subject: 'google-repeat' } })).toBe(1);
     const identity = await h.prisma.userIdentity.findFirstOrThrow({
       where: { subject: 'google-repeat' },
@@ -199,7 +199,7 @@ describe('Continue with Google (real PostgreSQL and Redis, fake Google)', () => 
       sub: 'google-karim',
       email: 'karim@example.test',
     });
-    expect(landing.pathname).toBe('/en/account');
+    expect(landing.pathname).toBe('/en/dashboard');
     expect((await csrfFor(client))?.user).toMatchObject({ name: 'Karim' });
     expect(await h.prisma.userIdentity.count({ where: { userId } })).toBe(1);
     await h.client().login('karim@example.test');
@@ -265,7 +265,7 @@ describe('Continue with Google (real PostgreSQL and Redis, fake Google)', () => 
       sub: 'google-victim',
       email: 'victim@example.test',
     });
-    expect(landing.pathname).toBe('/en/account');
+    expect(landing.pathname).toBe('/en/dashboard');
     expect((await csrfFor(owner))?.mfa).toBe('none');
 
     await squatter.get('/auth/me').expect(401);
@@ -343,7 +343,7 @@ describe('Continue with Google (real PostgreSQL and Redis, fake Google)', () => 
       { sub: 'google-redirect', email: 'redirect@example.test' },
       { next: '//evil.example/path' },
     );
-    expect(landing.toString()).toBe(`${WEB_ORIGIN}/en/account`);
+    expect(landing.toString()).toBe(`${WEB_ORIGIN}/en/dashboard`);
   });
 
   it('shows sign-in methods and lets Google be disconnected only with a password', async () => {

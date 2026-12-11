@@ -12,7 +12,7 @@ const GOOGLE_ISSUERS = new Set(['https://accounts.google.com', 'accounts.google.
 /** Allowed clock difference between Google and this server when checking token times. */
 const CLOCK_SKEW_SECONDS = 120;
 const NEXT_PATH_MAX_LENGTH = 500;
-export const DEFAULT_NEXT_PATH = '/account';
+export const DEFAULT_NEXT_PATH = '/dashboard';
 
 /** PKCE S256 challenge for a code verifier (RFC 7636). */
 export function pkceChallenge(verifier: string): string {
