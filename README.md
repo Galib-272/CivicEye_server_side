@@ -28,10 +28,10 @@ Citizens report potholes, broken streetlights and blocked drains. A verified cit
 
 <div align="center">
 
-|   🔌 API operations   |  🗄️ Database tables  | 🧪 Unit tests |  🐳 Integration tests   | 🧩 Feature modules |
-| :-------------------: | :------------------: | :-----------: | :---------------------: | :----------------: |
-|        **154**        |        **43**        |   **1,460**   |         **164**         |       **16**       |
-| documented in OpenAPI | PostgreSQL + PostGIS |  all passing  | real Postgres and Redis |   one NestJS app   |
+|   🔌 API operations   |  🗄️ Database tables  | 🧪 Unit tests |  🐳 Integration tests   |   🤖 AI tests    | 🧩 Feature modules |
+| :-------------------: | :------------------: | :-----------: | :---------------------: | :--------------: | :----------------: |
+|        **154**        |        **43**        |   **1,460**   |         **164**         |      **14**      |       **16**       |
+| documented in OpenAPI | PostgreSQL + PostGIS |  all passing  | real Postgres and Redis | with real models |   one NestJS app   |
 
 </div>
 
@@ -77,6 +77,8 @@ flowchart TD
 
 - 🙈 **Reporters stay anonymous.** Public responses never include the reporter, and public locations are rounded to about 100 m.
 - 🟢 **Safe Google sign-in.** Authorization code flow with PKCE, a one-time state tied to the browser, and full ID token checks. Accounts are matched by Google's permanent ID, and two-factor codes are still asked for.
+- 🚦 **Rate limits that can't be dodged.** Sign-in, sign-up and other limits count the real visitor. The website proves itself to the API with a shared secret, so a faked IP address header is ignored.
+- 📍 **No exact locations by the back door.** Map searches and the "nearby reports" check work on the rounded location, so they can't be used to pin down where a reporter stood.
 - 🚪 **No guessing accounts.** Register and forgot-password answer the same way for known and unknown emails.
 - 🧱 **Every route declares its access.** A route must be marked public or list its permissions, or the API refuses to start.
 - 🏢 **Organization access comes only from membership.** Other organizations, and even Super Admins without a membership, get "not found".
@@ -88,13 +90,14 @@ flowchart TD
 
 The AI part lives in this repository: [`ml/`](ml) has the data pipeline and training, and [`ai-services/`](ai-services) is the FastAPI service that runs the model.
 
-|                  |                                                                                                                                                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Answers**      | pothole · crack · asphalt damage · no damage, plus boxes around the damage and warnings for dark or blurry photos                                       |
-| **How**          | Two steps (damage or not, then which kind). Each step averages a fine-tuned MobileNetV3 and a hybrid model (CNN plus handcrafted features, PCA and SVM) |
-| **Data**         | 2,204 photos of Bangladeshi roads from two public CC BY 4.0 datasets, duplicates removed, split by location                                             |
-| **Test results** | **96.5% accuracy**, 94.9% macro F1, 99.5% top-2 accuracy on 201 unseen photos                                                                           |
-| **Speed**        | About 0.2 s per photo on a laptop CPU                                                                                                                   |
+|                  |                                                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Answers**      | pothole · crack · asphalt damage · no damage, plus boxes around the damage and warnings for dark or blurry photos                                                        |
+| **How**          | Two steps (damage or not, then which kind). Each step averages a fine-tuned MobileNetV3 and a hybrid model (CNN plus handcrafted features, PCA and SVM)                  |
+| **Data**         | 2,204 photos of Bangladeshi roads from two public CC BY 4.0 datasets, duplicates removed, split by location                                                              |
+| **Test results** | **96.5% accuracy**, 94.9% macro F1, 99.5% top-2 accuracy on 201 unseen photos                                                                                            |
+| **Speed**        | About 0.2 s per photo on a laptop CPU                                                                                                                                    |
+| **In the app**   | Checked end to end: a citizen's pothole photo came back as "pothole, 89%" with a box around the damage for the reviewer. A photo that isn't a road is marked "uncertain" |
 
 It is **decision support only**: it never accepts, rejects or moves a report. Full details and limits are in the [model card](ml/MODEL_CARD.md). It is switched off in the live demo, because the free server has 512 MB of memory and the model needs about 530 MB.
 
@@ -157,6 +160,8 @@ export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
+With Colima, Docker Compose may be installed as the separate `docker-compose` command: use `docker-compose up -d --build` in that case. The integration tests need the two `export` lines above in the same terminal.
+
 PostGIS runs from a small image built from [`docker/postgis/Dockerfile`](docker/postgis/Dockerfile), because the official PostGIS images don't run natively on Apple silicon.
 
 </details>
@@ -190,13 +195,17 @@ After changing an endpoint, run `npm run openapi:export` and commit `openapi/ope
 | Photos                     | Neon Object Storage            |
 | Email                      | Brevo                          |
 
+> 🚀 Pushing to `main` deploys the API through a Render Deploy Hook, called by CI after every test passes.
+>
 > ⏳ The free API sleeps after 15 minutes without visitors, so the first request afterwards can take about a minute.
 
 Step-by-step guide: [`docs/deploy.md`](docs/deploy.md).
 
 ## ✅ Quality checks
 
-Every push runs [GitHub Actions](.github/workflows/ci.yml): formatting, lint, type checks, unit tests, the build, an OpenAPI freshness check, a production dependency audit, and integration tests against real PostGIS and Redis (including migrations and a schema drift check).
+Every push runs [GitHub Actions](.github/workflows/ci.yml): formatting, lint, type checks, unit tests, the build, an OpenAPI freshness check, a production dependency audit, integration tests against real PostGIS and Redis (including migrations and a schema drift check), and the AI service's tests with the real model files. Only when all of these pass does CI tell Render to deploy, so a failing push never reaches the live API.
+
+Every role (citizen, Super Admin, Org Admin, reviewer and worker) has also been tested by hand on a full local copy, taking one report from "submitted" to "fixed and confirmed".
 
 ## 📚 More documentation
 
