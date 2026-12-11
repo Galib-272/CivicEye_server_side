@@ -41,6 +41,16 @@ by the owner ([deploy.md](deploy.md)) and are never committed.
 | `BREVO_API_KEY`  | when `brevo`  | —       | From the Brevo dashboard                                          |
 | `RESEND_API_KEY` | when `resend` | —       | From the Resend dashboard; real recipients need a verified domain |
 
+## Continue with Google
+
+Off unless all three are set. Setup steps: [deploy.md, step 8](deploy.md#8-continue-with-google-optional).
+
+| Variable               | Required   | Default | Purpose                                                                                                                                                 |
+| ---------------------- | ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GOOGLE_CLIENT_ID`     | for Google | —       | OAuth client ID from Google Cloud Console                                                                                                               |
+| `GOOGLE_CLIENT_SECRET` | for Google | —       | OAuth client secret. Secret: type it into the host's dashboard only                                                                                     |
+| `GOOGLE_REDIRECT_URI`  | for Google | —       | Must be listed in the OAuth client. Live: `https://<website>/api/v1/auth/google/callback`; locally: `http://localhost:4000/api/v1/auth/google/callback` |
+
 ## Photo storage (S3-compatible)
 
 | Variable                                              | Required | Default | Purpose                                                                            |

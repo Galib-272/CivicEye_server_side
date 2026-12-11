@@ -31,6 +31,8 @@ export interface AppConfig {
     createBucket: boolean;
   };
   runWorkers: boolean;
+  /** "Continue with Google". Null when not configured: the feature is off. */
+  google: { clientId: string; clientSecret: string; redirectUri: string } | null;
   /** Advisory AI. When disabled, no photo is sent for analysis. */
   ai: { enabled: boolean; serviceUrl: string; token: string; timeoutMs: number };
 }
@@ -98,6 +100,14 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
       createBucket: env.STORAGE_CREATE_BUCKET,
     },
     runWorkers: env.RUN_WORKERS,
+    google:
+      env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REDIRECT_URI
+        ? {
+            clientId: env.GOOGLE_CLIENT_ID,
+            clientSecret: env.GOOGLE_CLIENT_SECRET,
+            redirectUri: env.GOOGLE_REDIRECT_URI,
+          }
+        : null,
     ai: {
       enabled: env.AI_ENABLED,
       serviceUrl: env.AI_SERVICE_URL ?? '',

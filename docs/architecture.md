@@ -11,6 +11,18 @@ Settings are in [configuration.md](configuration.md), every dashboard number is 
   PostgreSQL keeps metadata so users can see and sign out their devices. Lifetimes: citizens
   7 days (24 h idle), Super Admins 12 hours (30 min idle). If Redis is unavailable, sign-in and
   session checks fail closed.
+- **Continue with Google** (OpenID Connect, authorization code flow with PKCE). Available to
+  every account, including Super Admins; two-factor still applies afterwards. The website opens
+  `GET /auth/google/start`, which stores a one-time state, nonce and PKCE verifier in Redis (10
+  minutes, keyed by a hash of the state) and binds the state to the browser with an `HttpOnly`
+  cookie. `GET /auth/google/callback` accepts only a matching, unused state, exchanges the code
+  with Google over TLS and checks the ID token's issuer, audience, expiry, nonce and verified
+  email. Accounts are matched by Google's permanent subject ID (`user_identities`). A first
+  sign-in links Google to an account with the same email, or creates a verified citizen account
+  with no password. If that account's email was never verified, its password, two-factor and
+  sessions are removed first, so whoever registered the address earlier loses access. Users
+  without a password set one through the reset email; Google can be disconnected only once a
+  password exists. Failures return to the sign-in page with `?google=<reason>`, never a JSON page.
 - **CSRF**: state-changing requests must send the `x-csrf-token` header (returned by
   `POST /auth/login` and `GET /auth/me`) and come from an allowed origin. The web app and API must
   be served from the same site (e.g. `example.org` and `api.example.org`) for cookies to work.

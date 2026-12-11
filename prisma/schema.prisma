@@ -29,6 +29,30 @@ enum PlatformRole {
   SUPER_ADMIN
 }
 
+/// Outside sign-in providers. Only Google for now.
+enum IdentityProvider {
+  GOOGLE
+}
+
+/// A link between a CivicEye account and an outside sign-in (e.g. a Google account). Matched by
+/// the provider's permanent subject ID, never by email, because an email address can change.
+model UserIdentity {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  provider   IdentityProvider
+  subject    String           @db.VarChar(255)
+  /// The provider's email when last used; for display only.
+  email      String           @db.Citext
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime         @default(now()) @map("last_used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@unique([userId, provider])
+  @@map("user_identities")
+}
+
 enum PreferredLocale {
   en
   bn
@@ -38,7 +62,8 @@ model User {
   id                String          @id @default(uuid(7)) @db.Uuid
   email             String          @unique @db.Citext
   name              String          @db.VarChar(100)
-  passwordHash      String          @map("password_hash")
+  /// Null for accounts that have only signed in with Google so far.
+  passwordHash      String?         @map("password_hash")
   status            AccountStatus   @default(PENDING_VERIFICATION)
   platformRole      PlatformRole    @default(CITIZEN) @map("platform_role")
   preferredLocale   PreferredLocale @default(en) @map("preferred_locale")
@@ -52,6 +77,7 @@ model User {
   passwordResetTokens     PasswordResetToken[]
   mfa                     UserMfa?
   mfaBackupCodes          MfaBackupCode[]
+  identities              UserIdentity[]
   memberships             OrganizationMember[]             @relation("MemberUser")
   invitedMemberships      OrganizationMember[]             @relation("MemberInvitedBy")
   auditLogs               AuditLog[]

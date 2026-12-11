@@ -28,6 +28,7 @@ export const ErrorCode = {
   ACCOUNT_INACTIVE: 'ACCOUNT_INACTIVE',
   CSRF_TOKEN_INVALID: 'CSRF_TOKEN_INVALID',
   PRECONDITION_REQUIRED: 'PRECONDITION_REQUIRED',
+  PASSWORD_NOT_SET: 'PASSWORD_NOT_SET',
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -113,5 +114,9 @@ export const errorCodeDefaults: Record<ErrorCode, { status: HttpStatus; message:
   PRECONDITION_REQUIRED: {
     status: HttpStatus.PRECONDITION_REQUIRED,
     message: 'Send the If-Match header with the version you are changing.',
+  },
+  PASSWORD_NOT_SET: {
+    status: HttpStatus.CONFLICT,
+    message: 'This account has no password yet. Use "Forgot password" to set one.',
   },
 };

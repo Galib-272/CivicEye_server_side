@@ -110,11 +110,12 @@ export class AuthService {
       where: { email: input.email },
       select: { ...AUTH_USER_SELECT, passwordHash: true, mfa: { select: { enabledAt: true } } },
     });
-    const passwordOk = found
+    // Accounts created with Google have no password until they set one: same timing, same error.
+    const passwordOk = found?.passwordHash
       ? await this.passwords.verify(found.passwordHash, input.password)
       : await this.passwords.verifyAgainstDummy(input.password);
 
-    if (!found || !passwordOk) {
+    if (!found?.passwordHash || !passwordOk) {
       await this.audit.recordBestEffort(
         {
           action: 'auth.login',

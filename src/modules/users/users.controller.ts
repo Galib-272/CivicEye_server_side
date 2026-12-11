@@ -115,6 +115,9 @@ export class UsersController {
       where: { id: auth.user.id },
       select: { passwordHash: true },
     });
+    // Google-only accounts set their first password through the reset email instead, which
+    // proves control of the mailbox; a stolen session alone must not be enough.
+    if (!passwordHash) throw new AppException(ErrorCode.PASSWORD_NOT_SET);
     if (!(await this.passwords.verify(passwordHash, input.currentPassword))) {
       await this.audit.recordBestEffort(
         {

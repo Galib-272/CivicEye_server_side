@@ -61,6 +61,13 @@ export const envSchema = z
       .regex(/^$|^@?[a-z0-9.-]+(\s*,\s*@?[a-z0-9.-]+)*$/i, 'comma-separated domains')
       .optional(),
 
+    // "Continue with Google" (OpenID Connect). Off unless all three are set. The redirect URI
+    // must be listed in the Google Cloud OAuth client and must reach this API on the same site
+    // as the website (in production: the website's /api/* proxy), so the session cookie works.
+    GOOGLE_CLIENT_ID: z.string().trim().min(10).max(300).optional(),
+    GOOGLE_CLIENT_SECRET: z.string().trim().min(10).max(300).optional(),
+    GOOGLE_REDIRECT_URI: z.url({ protocol: /^https?$/ }).optional(),
+
     // S3-compatible object storage: SeaweedFS locally, Cloudflare R2 in staging/production.
     STORAGE_ENDPOINT: z.url({ protocol: /^https?$/ }),
     STORAGE_REGION: z.string().min(1).max(50).default('auto'),
@@ -117,6 +124,22 @@ export const envSchema = z
         path: ['AI_SERVICE_TOKEN'],
         message: 'required when AI_ENABLED=true',
       });
+    }
+    const google = [env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET, env.GOOGLE_REDIRECT_URI];
+    if (google.some(Boolean) && !google.every(Boolean)) {
+      for (const [name, value] of [
+        ['GOOGLE_CLIENT_ID', env.GOOGLE_CLIENT_ID],
+        ['GOOGLE_CLIENT_SECRET', env.GOOGLE_CLIENT_SECRET],
+        ['GOOGLE_REDIRECT_URI', env.GOOGLE_REDIRECT_URI],
+      ] as const) {
+        if (!value) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [name],
+            message: 'set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI together',
+          });
+        }
+      }
     }
     if (env.EMAIL_PROVIDER === 'smtp' && !env.SMTP_URL) {
       ctx.addIssue({

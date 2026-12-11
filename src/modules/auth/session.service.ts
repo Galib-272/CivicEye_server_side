@@ -46,7 +46,8 @@ export type RevokeReason =
   | 'password_changed'
   | 'password_reset'
   | 'account_status_changed'
-  | 'superseded';
+  | 'superseded'
+  | 'account_claimed';
 
 /**
  * Server-managed sessions (approved decision). The browser holds an opaque random token in an

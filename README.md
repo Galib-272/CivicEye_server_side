@@ -30,7 +30,7 @@ Citizens report potholes, broken streetlights and blocked drains. A verified cit
 
 |   🔌 API operations   |  🗄️ Database tables  | 🧪 Unit tests |  🐳 Integration tests   | 🧩 Feature modules |
 | :-------------------: | :------------------: | :-----------: | :---------------------: | :----------------: |
-|        **149**        |        **42**        |   **1,417**   |         **137**         |       **16**       |
+|        **154**        |        **43**        |   **1,450**   |         **162**         |       **16**       |
 | documented in OpenAPI | PostgreSQL + PostGIS |  all passing  | real Postgres and Redis |   one NestJS app   |
 
 </div>
@@ -59,23 +59,24 @@ flowchart TD
 
 ## ✨ What the API does
 
-|     | Area                     | Highlights                                                                                                                                                                                |
-| :-: | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔐  | **Accounts**             | Server-side sessions in `HttpOnly` cookies, CSRF tokens, Argon2id passwords, two-factor codes with backup codes (required for Super Admins), "sign out other devices"                     |
-| 🏛️  | **Organizations**        | Created by a Super Admin and verified through an official government email domain. Members are Org Admins, Reviewers or Workers. Invitations are single-use and expire after 7 days       |
-| 🗺️  | **Service areas**        | GeoJSON city boundaries stored in PostGIS. A report is routed to the verified organization that covers its location; reports no one covers go to Super Admin triage                       |
-| 📸  | **Photos**               | Uploaded straight from the browser to storage with a 5-minute signed link. A background worker checks the file by its content, removes all metadata (including GPS) and makes a thumbnail |
-| 🧑‍⚖️  | **Review**               | Queue by status, information requests, transfer to another city, internal notes and public updates. Organizations never see who reported an issue                                         |
-| 🦺  | **Field work**           | Assign, accept or decline, progress notes with photos, completion evidence, verification, reopen                                                                                          |
-| 📍  | **Map and duplicates**   | Map search inside a box, organization outlines, nearby reports before submitting, and duplicate suggestions by category and distance                                                      |
-| 🔔  | **Notifications**        | Outbox pattern: every change saves an event in the same transaction, workers turn it into in-app notifications, emails (Brevo) and live Socket.IO pings                                   |
-| 📈  | **Dashboards**           | Personal, worker, organization and platform dashboards. Times show the median, 90th percentile and average, and say when there are too few cases to judge                                 |
-| 🛡️  | **Moderation and audit** | Flags, escalations and Super Admin decisions with a reason. Security events go to an append-only audit log, enforced by a database trigger                                                |
-| 🤖  | **Advisory AI**          | An optional Python service suggests the type of road damage in each photo. Reviewers see it, decide themselves, and can mark whether it was right                                         |
+|     | Area                     | Highlights                                                                                                                                                                                                      |
+| :-: | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔐  | **Accounts**             | "Continue with Google" for every account, server-side sessions in `HttpOnly` cookies, CSRF tokens, Argon2id passwords, two-factor codes with backup codes (required for Super Admins), "sign out other devices" |
+| 🏛️  | **Organizations**        | Created by a Super Admin and verified through an official government email domain. Members are Org Admins, Reviewers or Workers. Invitations are single-use and expire after 7 days                             |
+| 🗺️  | **Service areas**        | GeoJSON city boundaries stored in PostGIS. A report is routed to the verified organization that covers its location; reports no one covers go to Super Admin triage                                             |
+| 📸  | **Photos**               | Uploaded straight from the browser to storage with a 5-minute signed link. A background worker checks the file by its content, removes all metadata (including GPS) and makes a thumbnail                       |
+| 🧑‍⚖️  | **Review**               | Queue by status, information requests, transfer to another city, internal notes and public updates. Organizations never see who reported an issue                                                               |
+| 🦺  | **Field work**           | Assign, accept or decline, progress notes with photos, completion evidence, verification, reopen                                                                                                                |
+| 📍  | **Map and duplicates**   | Map search inside a box, organization outlines, nearby reports before submitting, and duplicate suggestions by category and distance                                                                            |
+| 🔔  | **Notifications**        | Outbox pattern: every change saves an event in the same transaction, workers turn it into in-app notifications, emails (Brevo) and live Socket.IO pings                                                         |
+| 📈  | **Dashboards**           | Personal, worker, organization and platform dashboards. Times show the median, 90th percentile and average, and say when there are too few cases to judge                                                       |
+| 🛡️  | **Moderation and audit** | Flags, escalations and Super Admin decisions with a reason. Security events go to an append-only audit log, enforced by a database trigger                                                                      |
+| 🤖  | **Advisory AI**          | An optional Python service suggests the type of road damage in each photo. Reviewers see it, decide themselves, and can mark whether it was right                                                               |
 
 ## 🔒 Privacy and safety by design
 
 - 🙈 **Reporters stay anonymous.** Public responses never include the reporter, and public locations are rounded to about 100 m.
+- 🟢 **Safe Google sign-in.** Authorization code flow with PKCE, a one-time state tied to the browser, and full ID token checks. Accounts are matched by Google's permanent ID, and two-factor codes are still asked for.
 - 🚪 **No guessing accounts.** Register and forgot-password answer the same way for known and unknown emails.
 - 🧱 **Every route declares its access.** A route must be marked public or list its permissions, or the API refuses to start.
 - 🏢 **Organization access comes only from membership.** Other organizations, and even Super Admins without a membership, get "not found".

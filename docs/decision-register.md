@@ -61,6 +61,7 @@ Last updated: 2026-11-06 (Phase 8).
 | Duplicate candidates           | Same category family, within the radius, open or resolved in the last 30 days; not withdrawn, rejected or duplicate         | 2026-11-06 |
 | Linking duplicates             | Reviewers link only within their organization (else transfer), SUBMITTED to ACCEPTED, reason required, no chains, final     | 2026-11-06 |
 | Nearby warning                 | While reporting, public reports of the same kind within twice the radius (max 300 m) are shown; submitting is never blocked | 2026-11-06 |
+| Google sign-in                 | "Continue with Google" for every account (Super Admins too), two-factor unchanged; matched by Google ID, linked by email    | 2026-12-11 |
 | Session architecture           | Server-managed sessions in Redis, opaque HttpOnly cookie, no JWT or refresh tokens                                          | 2026-11-04 |
 
 ## Engineering defaults (reversible)

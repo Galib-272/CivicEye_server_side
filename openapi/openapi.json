@@ -1342,6 +1342,287 @@
         ]
       }
     },
+    "/api/v1/auth/options": {
+      "get": {
+        "operationId": "GoogleAuthController_options_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "google": {
+                          "type": "boolean",
+                          "description": "\"Continue with Google\" is available."
+                        }
+                      },
+                      "required": [
+                        "google"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Which extra sign-in options are switched on.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/google/start": {
+      "get": {
+        "operationId": "GoogleAuthController_start_v1",
+        "parameters": [
+          {
+            "name": "next",
+            "required": false,
+            "in": "query",
+            "description": "Website path to open afterwards, without the language, e.g. /reports/new",
+            "schema": {}
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "bn"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to Google."
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start \"Continue with Google\". Redirects to Google; open it as a normal page, not with fetch.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/google/callback": {
+      "get": {
+        "operationId": "GoogleAuthController_callback_v1",
+        "parameters": [],
+        "responses": {
+          "302": {
+            "description": "Redirect to the website."
+          }
+        },
+        "summary": "Google returns here. Signs in, then redirects to the website.",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/users/me/sign-in-methods": {
+      "get": {
+        "operationId": "SignInMethodsController_methods_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "password": {
+                          "type": "boolean",
+                          "description": "The account has a password."
+                        },
+                        "google": {
+                          "nullable": true,
+                          "description": "The linked Google account, if any.",
+                          "type": "object",
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "linkedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "linkedAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "googleAvailable": {
+                          "type": "boolean",
+                          "description": "\"Continue with Google\" is switched on."
+                        }
+                      },
+                      "required": [
+                        "password",
+                        "google",
+                        "googleAvailable"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the signed-in user can sign in: password and/or Google.",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/me/sign-in-methods/google": {
+      "delete": {
+        "operationId": "SignInMethodsController_unlink_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Disconnect Google. Only allowed when the account has a password.",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/api/v1/auth/mfa": {
       "get": {
         "operationId": "MfaController_status_v1",
@@ -34047,7 +34328,8 @@
           "EMAIL_NOT_VERIFIED",
           "ACCOUNT_INACTIVE",
           "CSRF_TOKEN_INVALID",
-          "PRECONDITION_REQUIRED"
+          "PRECONDITION_REQUIRED",
+          "PASSWORD_NOT_SET"
         ]
       },
       "ErrorDetailDto": {

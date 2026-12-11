@@ -116,10 +116,46 @@ without such a mailbox, set `ORG_DEMO_DOMAINS` on Render to a domain you can rec
 example `diu.edu.bd`, comma-separate several). Organizations may then use that domain, and the
 verification link goes to your own address there. Remove the variable for real use.
 
-## 8. Check
+## 8. Continue with Google (optional)
+
+Free, no card. It works for every account: citizens, organization members and Super Admins.
+Anyone with two-factor turned on still enters their code after Google.
+
+1. Open <https://console.cloud.google.com> and sign in. At the top, open the project list →
+   **New project** → name it `CivicEye` → **Create**, then select it.
+2. Menu → **APIs & Services → OAuth consent screen** (also called **Google Auth Platform**) →
+   **Get started**:
+   - App name `CivicEye`, user support email: your address → **Next**.
+   - Audience: **External** → **Next**. Contact email: your address → **Next** → agree → **Create**.
+3. **Clients → Create client**:
+   - Application type: **Web application**, name `CivicEye website`.
+   - **Authorized redirect URIs → Add URI**, add both:
+     - `https://<your Vercel address>/api/v1/auth/google/callback`
+     - `http://localhost:4000/api/v1/auth/google/callback` (for your own computer)
+   - **Create**. Copy the **Client ID** and **Client secret** from the window that opens.
+4. **Audience → Publish app → Confirm**, so any Google account can sign in, not only test
+   users. CivicEye asks only for name and email, so Google does not need to review the app.
+5. Render → `civiceye-api` → **Environment** → add, typing the values yourself:
+
+   | Variable               | Value                                                       |
+   | ---------------------- | ----------------------------------------------------------- |
+   | `GOOGLE_CLIENT_ID`     | Client ID from step 3                                       |
+   | `GOOGLE_CLIENT_SECRET` | Client secret from step 3                                   |
+   | `GOOGLE_REDIRECT_URI`  | `https://<your Vercel address>/api/v1/auth/google/callback` |
+
+   **Save, rebuild, and deploy**. The redirect URI uses the website's address, not Render's: the
+   website forwards `/api/*` to Render, so the sign-in cookie belongs to the website.
+
+6. Open the Sign in page: **Continue with Google** appears once the API has restarted.
+
+To turn it off, delete the three variables. People who signed up with Google can still sign in
+after setting a password with **Forgot password**.
+
+## 9. Check
 
 - Home page, map and public reports load (the first request may take a minute while Render wakes).
 - Register, confirm the email, sign in, submit a report with a photo.
+- If Google is on: sign out, then **Continue with Google**.
 - As Super Admin: Platform dashboard, Moderation, Audit log, create and verify an organization.
 
 ## Updating
