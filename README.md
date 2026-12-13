@@ -209,14 +209,15 @@ Every role (citizen, Super Admin, Org Admin, reviewer and worker) has also been 
 
 ## 📚 More documentation
 
-| Document                                       | What's inside                                                                                |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [How it works inside](docs/architecture.md)    | Sessions, permissions, review, work, notifications, maps, AI, moderation and API conventions |
-| [Configuration](docs/configuration.md)         | Every environment variable                                                                   |
-| [Deployment](docs/deploy.md)                   | Free-plan hosting, click by click                                                            |
-| [Metrics](docs/metrics.md)                     | How every dashboard number is calculated                                                     |
-| [Decision register](docs/decision-register.md) | What is decided and what is still open                                                       |
-| [Model card](ml/MODEL_CARD.md)                 | The road damage model, its data, scores and limits                                           |
+| Document                                                                                         | What's inside                                                                                |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| [How to use CivicEye](https://github.com/Galib-272/CivicEye_client_side/blob/main/HOW_TO_USE.md) | Step-by-step guide for every role: where to click, from account creation to a closed report  |
+| [How it works inside](docs/architecture.md)                                                      | Sessions, permissions, review, work, notifications, maps, AI, moderation and API conventions |
+| [Configuration](docs/configuration.md)                                                           | Every environment variable                                                                   |
+| [Deployment](docs/deploy.md)                                                                     | Free-plan hosting, click by click                                                            |
+| [Metrics](docs/metrics.md)                                                                       | How every dashboard number is calculated                                                     |
+| [Decision register](docs/decision-register.md)                                                   | What is decided and what is still open                                                       |
+| [Model card](ml/MODEL_CARD.md)                                                                   | The road damage model, its data, scores and limits                                           |
 
 ## 📄 License
 
