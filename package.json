@@ -89,6 +89,7 @@
     "worker:dev": "ts-node --transpile-only src/worker.ts"
   },
   "overrides": {
-    "effect": "3.22.6"
+    "effect": "3.22.6",
+    "mysql2": "3.25.0"
   }
 }
